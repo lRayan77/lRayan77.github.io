@@ -101,7 +101,7 @@ window.siteWhy = e => ({
   'auth/popup-blocked': 'المتصفح منع نافذة الدخول، اضغط الزر مرة ثانية.',
   'auth/popup-closed-by-user': 'انقفلت نافذة الدخول قبل ما تكمل.',
   'auth/network-request-failed': 'فيه مشكلة بالاتصال، جرّب مرة ثانية.'
-}[e?.code] || 'ما تم تسجيل الدخول.') + (e?.code ? ' (' + e.code + ')' : '');
+}[e?.code] || 'ما تم تسجيل الدخول.') + ' (' + (e?.code || String(e?.message || e).slice(0, 160)) + ')';
 window.siteLogout = async () => { const { au, auth } = await ready; await au.signOut(auth); admin = undefined; };
 // a follower's recap waits in the inbox, one per person per year, until the owner accepts it
 window.siteSend = async (title, note, blob, year) => {
