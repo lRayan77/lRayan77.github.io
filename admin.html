@@ -369,10 +369,19 @@ $('rs2').onclick=()=>$('rf').click();
 $('rf').onchange=async()=>{
   const f=$('rf').files[0],say=t=>$('lm').textContent=t;$('rf').value='';if(!f)return;
   let v;try{v=JSON.parse(await f.text());if(v.kind!=='site-backup')throw 0}catch{say('هذا مو ملف نسخة الموقع.');return}
+  await restore(v);
+};
+async function restore(v){
+  const say=t=>$('lm').textContent=t;
   const I=Object.entries(v.imgs||{}).filter(([k,d])=>okId(k)&&jpg(d)),D=Object.entries(v.docs||{}).filter(([k,d])=>/^(wins|mods|recap|top|private|site)\/[\w-]+$/.test(k)&&d&&typeof d==='object');let n=0;
   try{for(const[k,d]of I){await db.doc('img/'+k).set({d});say(`جاري الاسترجاع… ${++n} من ${I.length+D.length}`)}for(const[k,d]of D){await db.doc(k).set(d);say(`جاري الاسترجاع… ${++n} من ${I.length+D.length}`)}say('رجعت النسخة كاملة.')}
   catch(e){say(fail(e))}
-};
+}
+// an empty new site fills itself once from the copy placed beside it
+async function firstFill(){
+  if(!HOST||!can||about)return;
+  try{const f=await fetch('seed.json',{cache:'no-store'});if(!f.ok)return;const v=await f.json();if(v.kind==='site-backup')await restore(v)}catch{}
+}
 $('lgb').onclick=async()=>{try{if(await siteUser())await siteLogout();else await siteLogin();location.reload()}catch{$('lm').textContent='ما تم تسجيل الدخول.'}};
 async function admin(){
   const edit=HOST&&window.SITE_ADMIN;$('adm').hidden=HOST?!edit:!can;$('bk').hidden=!can;if(!edit)return;
@@ -465,7 +474,7 @@ if(hot?.ready)hot.ready(boot);else boot(hot?.data);
   try{
     db=await window.claude?.use('db');
     if(!db){clearTimeout(slow);$('msg').textContent='ما قدرنا نحمّل الموقع. تأكد من النت وحدّث الصفحة.';return}
-    window.claude.use('user').then(async u=>{can=u?(await u.can('data.write'))!==false:true;render();center();admin();if(can&&HOST)db.collection('inbox').onSnapshot(s=>{box=s.docs.map(d=>({...d.data(),id:d.id}));inbox()},()=>{});if(can)db.collection('private').onSnapshot(s=>{priv=Object.fromEntries(s.docs.map(d=>[d.id,d.data().link]));render()},()=>{})}).catch(()=>{can=true;render()});
+    window.claude.use('user').then(async u=>{can=u?(await u.can('data.write'))!==false:true;render();center();admin();if(can&&HOST)Promise.all([db.doc('site/about').get(),db.doc('site/recap').get()]).then(([a])=>{if(!a.exists)firstFill()}).catch(()=>{});if(can&&HOST)db.collection('inbox').onSnapshot(s=>{box=s.docs.map(d=>({...d.data(),id:d.id}));inbox()},()=>{});if(can)db.collection('private').onSnapshot(s=>{priv=Object.fromEntries(s.docs.map(d=>[d.id,d.data().link]));render()},()=>{})}).catch(()=>{can=true;render()});
     window.claude.use('assets').then(a=>{assets=a;if($('dlg').open)pic()}).catch(()=>{});
     const bad=()=>{$('msg').textContent='انقطع الاتصال. حدّث الصفحة.'};
     db.doc('site/about').onSnapshot(s=>{if(s.exists)about=s.data();else if(!s.metadata.fromCache)about=null;if(s.exists||!s.metadata.fromCache)aok=true;rest()},bad);
