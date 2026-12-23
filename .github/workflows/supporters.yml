@@ -1,6 +1,7 @@
 name: supporters
 on:
   schedule: [{cron: '7,37 * * * *'}]
+  push: {branches: [main], paths: ['tools/**', '.github/workflows/supporters.yml']}
   workflow_dispatch:
     inputs:
       twitch: {description: 'رمز تويتش من صفحة الربط (مرة وحدة)', required: false}
