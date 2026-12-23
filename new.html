@@ -485,7 +485,15 @@ function show(){
   mark(sub||view);center();center(['tm']);
 }
 // a forgotten live mark turns itself off after 24 hours
-const isOn=()=>!!lv?.on&&Date.now()-lv.at<864e5;
+let tv=null,tvm=0;const isOn=()=>tv!==null?tv:!!lv?.on&&Date.now()-lv.at<864e5;
+async function air(){
+  const n=/twitch\.tv\/(\w{2,25})\/?(?:\?|$)/i.exec(about?.link||'')?.[1];if(!n||document.hidden)return;
+  let v=null;try{const q=await fetch(`https://static-cdn.jtvnw.net/previews-ttv/live_user_${n.toLowerCase()}-80x45.jpg`,{cache:'no-store'});v=q.redirected||q.status===404?false:q.ok?true:null}catch{}
+  if(v===null)return;
+  // one missing picture in the middle of a stream is not the end of it
+  if(tv&&!v&&++tvm<2)return;tvm=0;if(v!==tv){tv=v;rest()}
+}
+setInterval(air,60000);document.addEventListener('visibilitychange',air);
 // a moderator's name opens their channel: the saved link, or the name itself when it is a Twitch user name
 const chan=x=>web(x.link)||(/^@?\w{2,25}$/.test(x.title||'')?'https://www.twitch.tv/'+x.title.replace('@','').toLowerCase():'');
 function rest(){
@@ -515,10 +523,10 @@ function rest(){
     return `<article class="mc"><div class="cv${cv?'':' bl'}">${cv||p?`<img src="${cv||p}" alt="" loading="lazy">`:''}</div><span class="bd">${SH}<b>مشرف</b></span>${u?`<a class="tq" href="${esc(u)}" target="_blank" rel="noopener" aria-label="قناة ${esc(x.title)}">${l?TV:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5L6 18"/></svg>'}</a>`:''}<div class="mb2"><div class="mv2">${p?`<button data-p="${esc(x.id)}" aria-label="كبّر صورة ${esc(x.title)}"><img src="${p}" alt="" loading="lazy"></button>`:`<i>${esc([...x.title][0]||'')}</i>`}</div><h3 dir="auto">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</h3>${h?`<a class="hn2" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener">@${esc(h)}</a>`:''}${x.game?`<p class="rl" dir="auto">${esc(x.game)}</p>`:''}${x.note?`<p class="nt" dir="auto">${esc(x.note)}</p>`:''}${ac.length||can?`<div class="ft">${ac.map(([k,c,n])=>`<a class="so2" href="${esc(x[k])}" target="_blank" rel="noopener" aria-label="${n}" title="${n}">${c?`<i class="fa-brands fa-${c}" aria-hidden="true"></i>`:'<b>K</b>'}</a>`).join('')}${can?`<button class="fo" data-e="${esc(x.id)}">تعديل</button>`:''}</div>`:''}</div></article>`}).join('')}</div>`:`<p class="none">${can?'ما فيه مشرفين للحين، اضغط «أضف مشرف» وابدأ.':'ما فيه مشرفين للحين.'}</p>`;
   const on=isOn();
   $('livebar').hidden=!on;$('lb').hidden=!live;if(live)$('lb').href=live;
-  if(on){const h=Math.floor((Date.now()-lv.at)/36e5);$('lt').textContent=h<1?'بدأ قبل شوي':h===1?'من ساعة':h===2?'من ساعتين':h<=10?`من ${h} ساعات`:`من ${h} ساعة`}
+  if(on&&tv!==null)$('lt').textContent='';else if(on){const h=Math.floor((Date.now()-lv.at)/36e5);$('lt').textContent=h<1?'بدأ قبل شوي':h===1?'من ساعة':h===2?'من ساعتين':h<=10?`من ${h} ساعات`:`من ${h} ساعة`}
   $('af').classList.toggle('on',on);$('al').textContent=on?'ادخل البث الحين':'شاهد البث';
   $('cta').hidden=!live;if(live)$('cta').href=live;$('cta').textContent=on?'ادخل البث':'شاهد البث';$('ws').className=on?'on':'';$('ws').textContent=!lok?'':on?'مباشر الحين':'البث مقفل';
-  $('lv').hidden=!can||!lok;$('lv').textContent=on?'خلص البث':'شغّل علامة البث';
+  $('lv').hidden=!can||!lok||tv!==null;$('lv').textContent=on?'خلص البث':'شغّل علامة البث';
 }
 // a picture is a small image carried inside the data; without one, the first letter stands in
 const pf=i=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,30000}$/.test(i||'')?i:'';
@@ -898,7 +906,7 @@ if(hot?.ready)hot.ready(boot);else boot(hot?.data);
     window.claude.use('user').then(async u=>{can=u?(await u.can('data.write'))!==false:true;render();center();admin();if(can&&HOST)Promise.all([db.doc('site/about').get(),db.doc('site/recap').get()]).then(([a])=>{if(!a.exists)firstFill()}).catch(()=>{});if(can&&HOST)db.collection('inbox').onSnapshot(s=>{box=s.docs.map(d=>({...d.data(),id:d.id}));inbox()},()=>{});if(can)db.collection('private').onSnapshot(s=>{priv=Object.fromEntries(s.docs.map(d=>[d.id,d.data().link]));render()},()=>{})}).catch(()=>{can=true;render()});
     window.claude.use('assets').then(a=>{assets=a;if($('dlg').open)pic()}).catch(()=>{});
     const bad=()=>{$('msg').textContent='انقطع الاتصال. حدّث الصفحة.'};
-    db.doc('site/about').onSnapshot(s=>{if(s.exists)about=s.data();else if(!s.metadata.fromCache)about=null;if(s.exists||!s.metadata.fromCache)aok=true;rest()},bad);
+    db.doc('site/about').onSnapshot(s=>{if(s.exists)about=s.data();else if(!s.metadata.fromCache)about=null;if(s.exists||!s.metadata.fromCache)aok=true;rest();air()},bad);
     db.doc('site/support').onSnapshot(s=>{lvs=s.exists?s.data():null;extra()},()=>{});
     db.doc('site/live').onSnapshot(s=>{if(s.exists||!s.metadata.fromCache){lv=s.exists?s.data():null;lok=true}rest()},bad);
     db.collection('top').onSnapshot(s=>{tops=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)tok=true;topbox()},bad);
