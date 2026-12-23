@@ -63,8 +63,9 @@ html{overflow-anchor:none;scroll-padding-top:72px}
 <div id="livebar" hidden><div class="w"><i class="dot"></i><b>البث شغال الحين</b><span id="lt"></span><a id="lb" target="_blank" rel="noopener">ادخل البث</a></div></div>
 <div class="w"><p id="msg" role="status">جاري التحميل…</p></div>
 <div id="v-about">
-<div class="hero home"><div class="hb" aria-hidden="true"><img id="hb1" alt="" hidden><img id="hb2" alt="" hidden></div><div class="w"><div><h1 id="an">حياكم الله</h1><p id="hn"></p><p id="ap"></p><div class="btns"><a class="go" id="al" target="_blank" rel="noopener" hidden>شاهد البث</a><button id="lv" hidden></button><button id="ae" hidden>عدّل التعريف</button></div></div>
+<div class="hero home"><div class="hb" aria-hidden="true"><img id="hb1" alt="" hidden><img id="hb2" alt="" hidden></div><div class="w"><div><div class="nmw"><b class="gh g1" aria-hidden="true"></b><b class="gh g2" aria-hidden="true"></b><h1 id="an">حياكم الله</h1></div><p id="hn"></p><p id="ap"></p><div class="btns"><a class="go" id="al" target="_blank" rel="noopener" hidden>شاهد البث</a><button id="lv" hidden></button><button id="ae" hidden>عدّل التعريف</button></div></div>
 <div class="frame" id="af"></div></div></div>
+<div class="mq" id="mq" aria-hidden="true" dir="ltr" hidden></div>
 <main class="w"><div id="ai"></div><section id="hl"></section><section id="hm"></section><div class="row" id="adm" style="margin-top:28px" hidden><button id="bk">احفظ نسخة كاملة</button><button id="rs2" hidden>استرجع نسخة</button><input id="rf" type="file" accept=".json,application/json" hidden><a id="bl" href="bot.html" hidden>صفحة البوت</a><a id="vw" href="./" hidden>شوفه مثل الناس</a><button id="lgb" hidden></button><span id="lm" role="status"></span></div></main></div>
 <style>
 .nav{background:var(--deep);color:#fff;padding-block:14px}
@@ -183,6 +184,10 @@ h1,h2{font-weight:800;letter-spacing:0}
 .hero h1,header h1{font-size:clamp(34px,5.500vw,58px)}
 .home{position:relative;overflow:hidden;isolation:isolate}.home .w{display:flex;align-items:center;min-height:min(76vh,580px);padding-block:40px}
 .home .w>div:first-child{max-width:min(520px,50%)}.home.pic0 h1{font-size:clamp(46px,7.400vw,92px);line-height:1.1;background:linear-gradient(180deg,#fff 30%,#8fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content;max-width:100%}
+.nmw{position:relative;width:max-content;max-width:100%}.nmw h1{position:relative}.gh{display:none}
+.pic0 .gh{display:block;position:absolute;inset:0;font:800 clamp(46px,7.400vw,92px)/1.1 "Alexandria",Tahoma,sans-serif;overflow-wrap:anywhere;color:transparent;-webkit-text-stroke:1.5px #8fd0ff8c;transform:translateX(9px)}.pic0 .g2{-webkit-text-stroke-color:#4f93e066;transform:translateX(-9px)}
+.mq{overflow:hidden;background:#0d1622;border-bottom:1px solid #2c4058;padding-block:12px}.mq div{display:flex;width:max-content}.mq span{display:flex;align-items:center;flex:none}
+.mq b{font:700 19px/1.7 "Alexandria",Tahoma,sans-serif;color:#dcebf8;white-space:nowrap}.mq div+div b{color:transparent;-webkit-text-stroke:1px #6fa6d6}.mq i{width:8px;height:8px;margin-inline:26px;transform:rotate(45deg);background:var(--sky);flex:none}.mq div+div i{background:#3d5a7a}
 .home p:empty{display:none}.home p{font-size:19px;color:#dbe7f2;margin-block:12px 0}.home .btns{margin:24px 0 0}
 .hb{position:absolute;inset:0;z-index:-1}.hb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0a1018,transparent 30%),linear-gradient(270deg,#0a1018d9 25%,#0a101800 75%)}
 .hb img{position:absolute;object-fit:cover;height:100%}#hb1{inset:-6%;width:112%;height:112%;filter:blur(26px) saturate(1.200)}#hb2{left:0;top:0;width:58%;object-position:50% 38%;-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}
@@ -207,7 +212,7 @@ article,.rest,.info>*{border:1px solid #2c4058}article{overflow:hidden}.pic{bord
 #tabs{position:fixed;inset:auto 0 0;z-index:6;background:#0d1622;border-top:1px solid #2c4058;padding-bottom:env(safe-area-inset-bottom)}#tabs .w{gap:0}
 #tabs a,#tabs a+a{flex:1 1 0;padding:9px 2px 8px;font-size:clamp(11.500px,3.200vw,13px)}#tabs svg{display:block;margin:0 auto 4px;width:24px;height:24px}#tabs [aria-current],#tabs [aria-current]:hover{color:var(--sky)}#tabs [aria-current] svg{fill:#8fd0ff30}#tabs [aria-current]::after{bottom:auto;top:-1px;inset-inline:26%}
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}#toast{bottom:80px}
-.home .w{min-height:min(78vh,600px);align-items:flex-end;padding-block:0 26px}.home .w>div:first-child{max-width:100%;width:100%;text-align:center}.home.pic0 h1{margin-inline:auto;font-size:clamp(44px,14vw,64px)}.home .btns{justify-content:center;margin-top:18px}
+.home .w{min-height:min(78vh,600px);align-items:flex-end;padding-block:0 26px}.home .w>div:first-child{max-width:100%;width:100%;text-align:center}.nmw{margin-inline:auto}.home.pic0 h1,.pic0 .gh{font-size:clamp(44px,14vw,64px)}.mq b{font-size:16px}.mq i{margin-inline:18px;width:7px;height:7px}.home .btns{justify-content:center;margin-top:18px}
 #hb2{width:100%;height:88%;object-position:50% 30%;-webkit-mask:linear-gradient(180deg,#000 60%,transparent);mask:linear-gradient(180deg,#000 60%,transparent)}.hb::after{background:linear-gradient(0deg,#0a1018 8%,#0a1018c4 34%,transparent 62%)}
 .soc .twitch{grid-column:1/-1}.soc a:not(.twitch){flex-direction:column;align-items:flex-start;gap:10px;padding:16px}.soc a:not(.twitch) .ar{position:absolute;top:32px;inset-inline-end:16px}.soc a:not(.twitch) span{flex:none;width:100%}
 .md{grid-template-columns:repeat(4,minmax(0,1fr))}.md img,.md i{width:64px;height:64px}.md a{font-size:12.500px}.tw{padding-block:8px}
@@ -285,7 +290,8 @@ function rest(){
   const f=okId(a.img)?src(a.img):'';
   if($('af').dataset.s!==f||!$('af').firstChild){$('af').dataset.s=f;$('af').innerHTML=f?`<img src="${f}" alt="${esc(a.title||'صورة صاحب البث')}">`:MIC}
   const ac=[['yt','يوتيوب'],['tt','تيك توك'],['dc','ديسكورد'],['tw','إكس'],['ig','انستقرام']].filter(([k])=>web(a[k]));
-  $('hn').textContent=a.note||'';$('wn').textContent=a.title||'';
+  $('hn').textContent=a.note||'';$('wn').textContent=a.title||'';for(const e of document.querySelectorAll('.gh'))e.textContent=a.title||'';
+  $('mq').hidden=!a.title;if($('mq').dataset.t!==a.title){$('mq').dataset.t=a.title||'';const q=W=>{const h='<span>'+W.map(t=>`<b>${esc(t)}</b><i></i>`).join('').repeat(7)+'</span>';return `<div>${h}${h}</div>`};$('mq').innerHTML=a.title?q([a.title,'LIVE','GAMES','MOVIES'])+q(['EVENTS',a.title,'GOALS','COMMUNITY']):''}
   for(const k of ['hb1','hb2'])if($(k).dataset.s!==f){$(k).dataset.s=f;$(k).hidden=!f;if(f)$(k).src=f}
   $('af').hidden=!!f;$('v-about').querySelector('.home').classList.toggle('pic0',!!f);
   const hd=u=>{try{const p=new URL(u).pathname.split('/').filter(Boolean).pop()||'';return /^@?[\w.-]{2,30}$/.test(p)?'@'+p.replace('@',''):''}catch{return''}},go2='<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
@@ -574,6 +580,8 @@ if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 .btns .go::after,#cta::after{content:"";position:absolute;top:0;bottom:0;width:44%;left:-60%;background:linear-gradient(100deg,transparent,#ffffffb0,transparent);animation:shine 4.5s infinite}@keyframes shine{0%,62%{left:-60%}88%,100%{left:125%}}
 .home.pic0 h1{background:linear-gradient(100deg,#fff 20%,#8fd0ff 40%,#fff 52%,#6db8f5 72%,#fff 90%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;animation:nm 9s linear infinite}@keyframes nm{to{background-position:-260% 0}}
 #hb2{transition:transform .35s ease-out;transform:translate(var(--px,0),var(--py,0)) scale(1.05)}
+.pic0 .g1{animation:sw 5s ease-in-out infinite alternate}.pic0 .g2{animation:sw 5s ease-in-out infinite alternate-reverse}@keyframes sw{from{transform:translateX(-13px)}to{transform:translateX(13px)}}
+.mq div{animation:mq 84s linear infinite}.mq div+div{animation-direction:reverse;animation-duration:98s}@keyframes mq{to{transform:translateX(-50%)}}
 .rv{opacity:0;transform:translateY(34px)}.rv.in{opacity:1;transform:none;transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
 #tabs a{transition:transform .2s,color .2s}#tabs a:hover{transform:translateY(-2px)}#tabs a:active{transform:scale(1.14)}
 }
