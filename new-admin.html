@@ -110,16 +110,16 @@ button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;cursor:point
 </style>
 <style>
 #v-recap main{padding-bottom:44px!important}
-#foot:not([hidden]){display:grid;justify-items:center;text-align:center;position:relative;margin-top:28px;padding:64px 16px 44px;background:linear-gradient(#0a121c,#070c13);overflow:hidden}
-#foot::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#8fd0ff 50%,transparent)}
-.fn{font:italic 800 clamp(58px,12vw,150px)/1 "Alexandria",Tahoma,sans-serif;color:#0a121c;-webkit-text-stroke:3px #2c4a68;paint-order:stroke fill;white-space:nowrap;user-select:none}
+#foot:not([hidden]){display:grid;justify-items:center;text-align:center;position:relative;margin:28px 0 0;padding:74px 16px 62px;background:#030508;border:1px solid #1a2430;border-radius:44px;overflow:hidden}
+#foot::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent 4%,#5aa0d8 50%,transparent 96%)}
+.fn{font:italic 800 clamp(58px,12vw,150px)/1 "Alexandria",Tahoma,sans-serif;color:#030508;-webkit-text-stroke:4px #1b2632;paint-order:stroke fill;white-space:nowrap;user-select:none}
 #fs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;position:relative;margin-top:-.6em}
-#fs a{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:#152334;border:1px solid #35506c;color:#d9ebfa;text-decoration:none;transition:transform .2s,background .2s,border-color .2s}
+#fs a{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:#10161de0;border:1px solid #27323e;color:#aab4be;text-decoration:none;transition:transform .2s,background .2s,border-color .2s}
 #fs i{font:400 23px/1 "Font Awesome 6 Brands"}
 @media(hover:hover){#fs a:hover{transform:translateY(-4px);background:#1f5587;border-color:#8fd0ff;color:#fff}}
 #fs a:focus-visible{outline:3px solid #8fd0ff;outline-offset:3px}
-#foot p{margin:26px 0 0;color:#9db3c7;font-size:15px}
-@media(max-width:699px){#foot{padding:48px 16px 28px!important}#fs{gap:10px;margin-top:-.4em}#fs a{width:50px;height:50px}}
+#foot p{margin:26px 0 0;color:#7d8a97;font-size:15px}
+@media(max-width:699px){#foot:not([hidden]){padding:54px 16px 44px;border-radius:32px;margin-bottom:14px}#fs{gap:10px;margin-top:-.4em}#fs a{width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){#fs a{transition:none}}
 </style>
 </head>
@@ -236,7 +236,7 @@ article h3{font-size:18px;line-height:1.45;overflow-wrap:anywhere}article p{over
 <div id="v-recap">
 <div class="w"><div class="sec"><span class="num" aria-hidden="true">08</span><div class="tt"><h2 class="ht">ريكاب تويتش<small lang="en" aria-hidden="true">TWITCH RECAP</small></h2><p id="rp"></p></div><div class="ctl"><nav id="rnav" class="nav" aria-label="سنة الريكاب"><div id="ry" class="yrs"></div></nav><div class="btns"><span class="rs" id="rs"></span><a class="go" id="rd" target="_blank" rel="noopener" hidden>أرسل ريكابك بالديسكورد</a><button class="go" id="ru" hidden>ارفع ريكابك</button><button class="go" id="ra" hidden>أضف ريكاب</button><button id="rt" hidden></button></div></div></div></div>
 <main class="w"><div id="bx"></div><div id="rl"></div></main></div>
-<footer id="foot" hidden><b class="fn" id="fn" dir="ltr" aria-hidden="true"></b><nav id="fs" aria-label="حسابات القناة"></nav><p><span dir="ltr" id="fy"></span> <span>جميع الحقوق محفوظة.</span></p></footer>
+<footer id="foot" hidden><b class="fn" id="fn" dir="ltr" aria-hidden="true"></b><nav id="fs" aria-label="حسابات القناة"></nav><p><span id="fy"></span> <span>جميع الحقوق محفوظة.</span></p></footer>
 <style>
 .nav{background:var(--deep);color:#fff;padding-block:14px}
 .yrs,.mos{display:flex;gap:6px;overflow-x:auto;padding:4px 3px;scrollbar-width:thin}
