@@ -89,6 +89,15 @@ const isAdmin = () => admin ??= (async () => {
 })();
 window.siteUser = async () => { const { auth } = await ready; return auth.currentUser ? { id: auth.currentUser.uid, email: auth.currentUser.email } : null; };
 window.siteLogin = async () => { const { au, auth } = await ready; await au.signInWithPopup(auth, new au.GoogleAuthProvider()); admin = undefined; return isAdmin(); };
+// says in plain words why signing in failed
+window.siteWhy = e => ({
+  'auth/unauthorized-domain': 'أضف lrayan77.github.io في Firebase: Authentication ثم Settings ثم Authorized domains.',
+  'auth/operation-not-allowed': 'فعّل الدخول بقوقل في Firebase: Authentication ثم Sign-in method.',
+  'auth/configuration-not-found': 'فعّل الدخول بقوقل في Firebase: Authentication ثم Sign-in method.',
+  'auth/popup-blocked': 'المتصفح منع نافذة الدخول، اضغط الزر مرة ثانية.',
+  'auth/popup-closed-by-user': 'انقفلت نافذة الدخول قبل ما تكمل.',
+  'auth/network-request-failed': 'فيه مشكلة بالاتصال، جرّب مرة ثانية.'
+}[e?.code] || 'ما تم تسجيل الدخول.') + (e?.code ? ' (' + e.code + ')' : '');
 window.siteLogout = async () => { const { au, auth } = await ready; await au.signOut(auth); admin = undefined; };
 // a follower's recap waits in the inbox, one per person per year, until the owner accepts it
 window.siteSend = async (title, note, blob, year) => {

@@ -179,7 +179,7 @@ dialog input:not([type=checkbox]),dialog textarea,dialog select,.pick{display:bl
 <dialog id="big" aria-label="الصورة"><img id="bigi" alt=""><button id="bigx">إغلاق</button></dialog>
 
 <script>window.SITE_ADMIN=true</script>
-<script src="fb.js?v=a9bccf68"></script>
+<script src="fb.js?v=9fa50a15"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -382,7 +382,7 @@ async function firstFill(){
   if(!HOST||!can||about)return;
   try{const f=await fetch('seed.json',{cache:'no-store'});if(!f.ok)return;const v=await f.json();if(v.kind==='site-backup')await restore(v)}catch{}
 }
-$('lgb').onclick=async()=>{try{if(await siteUser())await siteLogout();else await siteLogin();location.reload()}catch{$('lm').textContent='ما تم تسجيل الدخول.'}};
+$('lgb').onclick=async()=>{try{if(await siteUser())await siteLogout();else await siteLogin();location.reload()}catch(e){$('lm').textContent=window.siteWhy?siteWhy(e):'ما تم تسجيل الدخول.'}};
 async function admin(){
   const edit=HOST&&window.SITE_ADMIN;$('adm').hidden=HOST?!edit:!can;$('bk').hidden=!can;if(!edit)return;
   // on the editing page the bar sits on top

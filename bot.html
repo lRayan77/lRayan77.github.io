@@ -90,7 +90,7 @@ th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);whi
 </main>
 </div>
 <script>window.SITE_ADMIN=true</script>
-<script src="fb.js?v=a9bccf68"></script>
+<script src="fb.js?v=9fa50a15"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -423,7 +423,7 @@ async function sync(){
   say('جاري الاتصال بالموقع…');
   const db=await window.claude.use('db'),u=await window.claude.use('user');
   if(!db){say('ما قدرنا نوصل للموقع. حدّث الصفحة.');return}
-  if(!await u.can()){say('');$('sl').hidden=false;$('sl').onclick=()=>siteLogin().then(a=>a?location.reload():say('هالحساب ما عنده صلاحية على الموقع.')).catch(()=>say('ما تم تسجيل الدخول.'));return}
+  if(!await u.can()){say('');$('sl').hidden=false;$('sl').onclick=()=>siteLogin().then(a=>a?location.reload():say('هالحساب ما عنده صلاحية على الموقع.')).catch(e=>say(window.siteWhy?siteWhy(e):'ما تم تسجيل الدخول.'));return}
   const now=new Date(),prev=new Date(now.getFullYear(),now.getMonth()-1,1),keys=[prev,now].map(d=>d.getFullYear()+'-'+p2(d.getMonth()+1)),last={},full={};let seenLive=null,ready=false,busy=false,t0=0;
   async function step(){
     if(busy)return;busy=true;
