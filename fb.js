@@ -106,7 +106,7 @@ window.siteLogout = async () => { const { au, auth } = await ready; await au.sig
 // a follower's recap waits in the inbox, one per person per year, until the owner accepts it
 window.siteSend = async (title, note, blob, year) => {
   const u = await siteUser(); if (!u) throw { code: 'invalid_argument' };
-  await doc('inbox/' + u.id + '_' + year).set({ title, note, year, d: await shrink(blob), at: Date.now() });
+  await doc('inbox/' + u.id + '_' + year).set({ title, note, year, d: typeof blob === 'string' ? blob : await shrink(blob), at: Date.now() });
 };
 const db = { doc, collection }, user = { can: isAdmin };
 window.claude = { use: async n => { try { await ready; } catch { return null; } return { db, user, assets }[n] || null; } };
