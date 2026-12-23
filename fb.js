@@ -87,12 +87,24 @@ const isAdmin = () => admin ??= (async () => {
   const { auth } = await ready; if (!auth.currentUser) return false;
   try { await doc('private/ping').get(); return true; } catch { return false; }
 })();
-window.siteUser = async () => { const { auth } = await ready; return auth.currentUser ? { id: auth.currentUser.uid, email: auth.currentUser.email } : null; };
+// a visitor's silent pass never counts as a sign-in on the owner's pages
+const who = a => a?.currentUser && !(window.SITE_ADMIN && a.currentUser.isAnonymous);
+window.siteUser = async () => { const { auth } = await ready; return who(auth) ? { id: auth.currentUser.uid, email: auth.currentUser.email } : null; };
 // Safari opens the Google window only straight from the tap, so nothing is awaited before it
 let live; ready.then(x => { live = x; }, () => {});
 const popup = ({ au, auth }) => { const p = new au.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return au.signInWithPopup(auth, p); };
 window.siteLogin = () => (live ? popup(live) : ready.then(popup)).then(() => { admin = undefined; return isAdmin(); });
-window.siteIn = () => !!live?.auth.currentUser;
+window.siteIn = () => !!who(live?.auth);
+// followers send and like without an account: the browser gets a silent pass. Google is asked only if that is switched off in Firebase
+let noPass = false;
+window.siteEnter = () => {
+  if (siteIn()) return Promise.resolve();
+  if (noPass) return siteLogin();
+  return ready.then(({ au, auth }) => au.signInAnonymously(auth)).catch(e => {
+    if (!/operation-not-allowed|admin-restricted/.test(e?.code || '')) throw e;
+    noPass = true; return siteLogin();
+  });
+};
 // says in plain words why signing in failed
 window.siteWhy = e => ({
   'auth/unauthorized-domain': 'أضف lrayan77.github.io في Firebase: Authentication ثم Settings ثم Authorized domains.',
@@ -105,7 +117,7 @@ window.siteWhy = e => ({
 window.siteLogout = async () => { const { au, auth } = await ready; await au.signOut(auth); admin = undefined; };
 // a follower's recap waits in the inbox, one per person per year, until the owner accepts it
 window.siteSend = async (title, note, blob, year) => {
-  const u = await siteUser(); if (!u) throw { code: 'invalid_argument' };
+  await siteEnter(); const u = await siteUser(); if (!u) throw { code: 'invalid_argument' };
   await doc('inbox/' + u.id + '_' + year).set({ title, note, year, d: typeof blob === 'string' ? blob : await shrink(blob), at: Date.now() });
 };
 const db = { doc, collection }, user = { can: isAdmin };
