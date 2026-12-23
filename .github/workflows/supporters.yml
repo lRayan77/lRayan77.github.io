@@ -18,6 +18,7 @@ jobs:
           TWITCH_SECRET: ${{ secrets.TWITCH_SECRET }}
           STREAMLABS_ID: ${{ secrets.STREAMLABS_ID }}
           STREAMLABS_SECRET: ${{ secrets.STREAMLABS_SECRET }}
+          STREAMLABS_TOKEN: ${{ secrets.STREAMLABS_TOKEN }}
           TWITCH_CODE: ${{ inputs.twitch }}
           STREAMLABS_CODE: ${{ inputs.streamlabs }}
         run: |
