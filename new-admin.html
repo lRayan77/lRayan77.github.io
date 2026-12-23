@@ -489,7 +489,7 @@ function show(){
 let tv=null,tvm=0;const isOn=()=>tv!==null?tv:!!lv?.on&&Date.now()-lv.at<864e5;
 async function air(){
   const n=/twitch\.tv\/(\w{2,25})\/?(?:\?|$)/i.exec(about?.link||'')?.[1];if(!n||document.hidden)return;
-  let v=null;try{const q=await fetch(`https://static-cdn.jtvnw.net/previews-ttv/live_user_${n.toLowerCase()}-80x45.jpg`,{cache:'no-store'});v=q.redirected||q.status===404?false:q.ok?true:null}catch{}
+  let v=null;try{const q=await fetch(`https://static-cdn.jtvnw.net/previews-ttv/live_user_${n.toLowerCase()}-80x45.jpg`,{cache:'no-store',redirect:'manual'});v=q.type==='opaqueredirect'||q.status===404?false:q.ok?true:null}catch{}
   if(v===null)return;
   // one missing picture in the middle of a stream is not the end of it
   if(tv&&!v&&++tvm<2)return;tvm=0;if(v!==tv){tv=v;rest()}
