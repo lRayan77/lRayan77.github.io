@@ -1,0 +1,29 @@
+name: supporters
+on:
+  schedule: [{cron: '7,37 * * * *'}]
+  workflow_dispatch:
+    inputs:
+      twitch: {description: 'رمز تويتش من صفحة الربط (مرة وحدة)', required: false}
+      streamlabs: {description: 'رمز ستريم لابز من صفحة الربط (مرة وحدة)', required: false}
+permissions: {contents: write}
+concurrency: supporters
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          TWITCH_ID: ${{ secrets.TWITCH_ID }}
+          TWITCH_SECRET: ${{ secrets.TWITCH_SECRET }}
+          STREAMLABS_ID: ${{ secrets.STREAMLABS_ID }}
+          STREAMLABS_SECRET: ${{ secrets.STREAMLABS_SECRET }}
+          TWITCH_CODE: ${{ inputs.twitch }}
+          STREAMLABS_CODE: ${{ inputs.streamlabs }}
+        run: |
+          git config user.name lRayan77
+          git config user.email lRayan77@users.noreply.github.com
+          if git fetch origin data 2>/dev/null; then git worktree add ../data origin/data -B data; else git worktree add --detach ../data; (cd ../data && git checkout --orphan data && git rm -rfq .); fi
+          code=0; python3 tools/supporters.py ../data || code=$?
+          cd ../data && git add -A && (git diff --cached --quiet || (git commit -qm "supporters" && git push -q origin data))
+          exit $code

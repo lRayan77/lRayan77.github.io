@@ -1,0 +1,107 @@
+"""Collects the month's supporters: bits and gift subs from Twitch, donations from Streamlabs.
+The keys come from the repository secrets. The sign-in tokens are kept encrypted with the Twitch secret."""
+import json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+OUT = Path(sys.argv[1]); PUB = OUT / 'supporters.json'; ENC = OUT / 'state.enc'
+CHANNEL = 'lrayan77'; BACK = 'https://lrayan77.github.io/connect.html'; FIRST = '2026-12'
+E = lambda k: (os.environ.get(k) or '').strip()
+TW = os.environ.get('TW_BASE', 'https://api.twitch.tv/helix/'); TWA = os.environ.get('TWA_BASE', 'https://id.twitch.tv/oauth2/token'); SL = os.environ.get('SL_BASE', 'https://streamlabs.com/api/v2.0/')
+now = datetime.now(timezone(timedelta(hours=3)))
+month = lambda d: f'{d.year}-{d.month:02d}'
+problems = []
+
+def call(url, data=None, headers=None):
+    h = {'User-Agent': 'lrayan77-site', 'Accept': 'application/json', **(headers or {})}
+    body = urllib.parse.urlencode(data).encode() if data else None
+    with urllib.request.urlopen(urllib.request.Request(url, body, h), timeout=30) as r: return json.load(r)
+
+def ssl(args, data):
+    return subprocess.run(['openssl', 'enc', '-aes-256-cbc', '-pbkdf2', '-iter', '200000', '-pass', 'env:TWITCH_SECRET', *args], input=data, capture_output=True, check=True).stdout
+
+state = {}
+if not E('TWITCH_SECRET') or not E('TWITCH_ID'):
+    print('No keys yet, nothing to do.'); sys.exit(0)
+if ENC.exists():
+    try: state = json.loads(ssl(['-d'], ENC.read_bytes()))
+    except Exception: print('The saved sign-in cannot be opened (was the secret changed?). Connect again.')
+before = json.dumps(state, sort_keys=True)
+pub = json.loads(PUB.read_text()) if PUB.exists() else {}
+M = pub.setdefault('m', {})
+def save():
+    if json.dumps(state, sort_keys=True) != before: ENC.write_bytes(ssl(['-salt'], json.dumps(state).encode()))
+    PUB.write_text(json.dumps(pub, ensure_ascii=False, separators=(',', ':'), sort_keys=True))
+put = lambda mn, k, rows: M.setdefault(mn, {}).__setitem__(k, sorted(rows, key=lambda x: (-x['v'], x['n'].lower()))[:50])
+
+def twitch():
+    ident = {'client_id': E('TWITCH_ID'), 'client_secret': E('TWITCH_SECRET')}
+    if E('TWITCH_CODE'): t = call(TWA, {**ident, 'grant_type': 'authorization_code', 'code': E('TWITCH_CODE'), 'redirect_uri': BACK})
+    elif state.get('tw'): t = call(TWA, {**ident, 'grant_type': 'refresh_token', 'refresh_token': state['tw']})
+    else: print('Twitch: not connected yet'); return
+    state['tw'] = t['refresh_token']
+    H = {'Authorization': 'Bearer ' + t['access_token'], 'Client-Id': E('TWITCH_ID')}
+    get = lambda p, q: call(TW + p + '?' + urllib.parse.urlencode(q, doseq=True), headers=H)
+    me = call(TW + 'users', headers=H)['data'][0]
+    if me['login'] != CHANNEL:
+        state.pop('tw'); raise RuntimeError('signed in with another Twitch account, use ' + CHANNEL)
+    # bits: Twitch keeps the whole month itself
+    days = [now] + ([now.replace(day=1) - timedelta(days=1)] if now.day <= 2 else [])
+    for d in days:
+        if month(d) < FIRST: continue
+        L = get('bits/leaderboard', {'count': 100, 'period': 'month', 'started_at': f'{month(d)}-15T12:00:00Z'})['data']
+        put(month(d), 'b', [{'n': x['user_name'] or x['user_login'], 'l': x['user_login'], 'v': x['score']} for x in L if x['score'] > 0])
+    # gift subs: Twitch lists the running ones, so each one is counted when it first shows up
+    subs, cur = {}, ''
+    while True:
+        r = get('subscriptions', {'broadcaster_id': me['id'], 'first': 100, **({'after': cur} if cur else {})})
+        for x in r['data']:
+            if x.get('is_gift') and x.get('gifter_login') and x['gifter_login'] != 'ananonymousgifter': subs[x['user_id']] = [x['gifter_login'], x['gifter_name'] or x['gifter_login']]
+        cur = (r.get('pagination') or {}).get('cursor')
+        if not cur or not r['data']: break
+    old = state.get('subs', {}); mn = month(now); tot = {x['l']: x for x in M.get(mn, {}).get('g', [])}
+    for u, (l, n) in subs.items():
+        if old.get(u) != l:
+            x = tot.setdefault(l, {'n': n, 'l': l, 'v': 0}); x['v'] += 1; x['n'] = n
+    state['subs'] = {u: g[0] for u, g in subs.items()}
+    put(mn, 'g', tot.values())
+    # pictures of the first ten in each list
+    top = [x for k in ('b', 'g') for x in M.get(mn, {}).get(k, [])[:10]]; L = sorted({x['l'] for x in top})
+    if L:
+        pics = {x['login']: x['profile_image_url'].replace('-300x300', '-150x150') for x in get('users', {'login': L})['data']}
+        for x in top:
+            if x['l'] in pics: x['u'] = pics[x['l']]
+    print('Twitch: ok', len(M.get(mn, {}).get('b', [])), 'bits,', len(subs), 'gifts running')
+
+def streamlabs():
+    ident = {'client_id': E('STREAMLABS_ID'), 'client_secret': E('STREAMLABS_SECRET'), 'redirect_uri': BACK}
+    if E('STREAMLABS_CODE') and E('STREAMLABS_ID'):
+        t = call(SL + 'token', {**ident, 'grant_type': 'authorization_code', 'code': E('STREAMLABS_CODE')}); state['sl'] = {'a': t['access_token'], 'r': t.get('refresh_token')}
+    if not state.get('sl'): print('Streamlabs: not connected yet'); return
+    def page(q):
+        ask = lambda: call(SL + 'donations?' + urllib.parse.urlencode(q), headers={'Authorization': 'Bearer ' + state['sl']['a']})['data']
+        try: return ask()
+        except urllib.error.HTTPError as e:
+            if e.code != 401 or not state['sl'].get('r'): raise
+            t = call(SL + 'token', {**ident, 'grant_type': 'refresh_token', 'refresh_token': state['sl']['r']}); state['sl'] = {'a': t['access_token'], 'r': t.get('refresh_token') or state['sl']['r']}
+            return ask()
+    keep = max(FIRST, month(now.replace(day=1) - timedelta(days=1))); T, seen, q = {}, set(), {'limit': 100, 'currency': 'USD'}
+    for _ in range(40):
+        L = page(q); fresh = [x for x in L if x['donation_id'] not in seen]
+        for x in fresh:
+            seen.add(x['donation_id']); c = str(x['created_at']); d = datetime.fromtimestamp(int(c), now.tzinfo) if c.isdigit() else datetime.fromisoformat(c.replace('Z', '+00:00')).astimezone(now.tzinfo)
+            n = str(x.get('name') or '').strip()[:40]
+            if month(d) >= keep and n:
+                r = T.setdefault(month(d), {}).setdefault(n.lower(), {'n': n, 'l': n.lower(), 'v': 0}); r['v'] = round(r['v'] + float(x['amount']), 2)
+        if len(L) < 100 or not fresh or month(d) < keep: break
+        q['before'] = L[-1]['donation_id']
+    for mn, rows in T.items(): put(mn, 'd', rows.values())
+    print('Streamlabs: ok', len(seen), 'donations read')
+
+for name, job in (('Twitch', twitch), ('Streamlabs', streamlabs)):
+    try: job()
+    except urllib.error.HTTPError as e: problems.append(f'{name}: {e.code} {e.read()[:200].decode(errors="replace")}')
+    except Exception as e: problems.append(f'{name}: {type(e).__name__} {e}')
+save()
+for p in problems: print('PROBLEM', p)
+sys.exit(1 if problems else 0)
