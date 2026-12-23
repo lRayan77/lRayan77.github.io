@@ -88,7 +88,11 @@ const isAdmin = () => admin ??= (async () => {
   try { await doc('private/ping').get(); return true; } catch { return false; }
 })();
 window.siteUser = async () => { const { auth } = await ready; return auth.currentUser ? { id: auth.currentUser.uid, email: auth.currentUser.email } : null; };
-window.siteLogin = async () => { const { au, auth } = await ready; await au.signInWithPopup(auth, new au.GoogleAuthProvider()); admin = undefined; return isAdmin(); };
+// Safari opens the Google window only straight from the tap, so nothing is awaited before it
+let live; ready.then(x => { live = x; }, () => {});
+const popup = ({ au, auth }) => { const p = new au.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return au.signInWithPopup(auth, p); };
+window.siteLogin = () => (live ? popup(live) : ready.then(popup)).then(() => { admin = undefined; return isAdmin(); });
+window.siteIn = () => !!live?.auth.currentUser;
 // says in plain words why signing in failed
 window.siteWhy = e => ({
   'auth/unauthorized-domain': 'أضف lrayan77.github.io في Firebase: Authentication ثم Settings ثم Authorized domains.',
