@@ -385,7 +385,7 @@ async function admin(){
   const edit=HOST&&window.SITE_ADMIN;$('adm').hidden=HOST?!edit:!can;$('bk').hidden=!can;if(!edit)return;
   // on the editing page the bar sits on top
   $('msg').parentElement.prepend($('adm'));$('adm').style.margin='12px 0';
-  const u=await siteUser();$('rs2').hidden=$('bl').hidden=$('vw').hidden=!can;$('lgb').className=u?'':'go';$('lgb').hidden=false;$('lgb').textContent=u?'خروج':'سجّل دخولك عشان تعدّل';
+  const u=await siteUser();$('rs2').hidden=$('bl').hidden=$('vw').hidden=!can;$('lgb').className=u?'':'go';$('lgb').hidden=!!u&&can;$('lgb').textContent=u?'غيّر الحساب':'ادخل';
   if(u&&!can)$('lm').textContent='هالحساب ما عنده صلاحية تعديل.';
 }
 $('ra').onclick=()=>open(null,{},null,'recap');
