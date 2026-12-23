@@ -559,5 +559,62 @@ if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 })();
 }
 </script>
+<style>
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.soc a,.nw a,article,#shelf button,.pod>div,.md a img,.md a i,.btns a,.btns button,#cta{transition:transform .22s cubic-bezier(.2,.9,.3,1.3),border-color .2s,box-shadow .25s}
+.soc a,.nw a,article,#shelf button{position:relative;overflow:hidden}
+.tilt{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.045)!important;border-color:var(--sky)!important;box-shadow:0 18px 44px #02060ccc,0 0 26px #8fd0ff3d;z-index:2}
+.soc a::before,.nw a::before,article::before,#shelf button::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#c9e9ff3b,transparent 70%)}
+.soc a.tilt::before,.nw a.tilt::before,article.tilt::before,#shelf button.tilt::before{opacity:1}
+.soc a:active,.nw a:active,article:active,#shelf button:active{transform:scale(1.075)!important}
+.md a:hover img,.md a:hover i,.md a:active img,.md a:active i{transform:scale(1.22);border-color:var(--sky);box-shadow:0 0 24px #8fd0ff80}.md a:hover span{color:var(--sky)}
+.pod>div:hover{transform:translateY(-8px)}
+.btns .go,#cta{position:relative;overflow:hidden}.btns a:hover,.btns button:hover,#cta:hover{transform:scale(1.07);box-shadow:0 0 30px #8fd0ff80}.btns a:active,.btns button:active,#cta:active{transform:scale(1.13)}
+.btns .go::after,#cta::after{content:"";position:absolute;top:0;bottom:0;width:44%;left:-60%;background:linear-gradient(100deg,transparent,#ffffffb0,transparent);animation:shine 4.5s infinite}@keyframes shine{0%,62%{left:-60%}88%,100%{left:125%}}
+.home.pic0 h1{background:linear-gradient(100deg,#fff 20%,#8fd0ff 40%,#fff 52%,#6db8f5 72%,#fff 90%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;animation:nm 9s linear infinite}@keyframes nm{to{background-position:-260% 0}}
+#hb2{transition:transform .35s ease-out;transform:translate(var(--px,0),var(--py,0)) scale(1.05)}
+.rv{opacity:0;transform:translateY(34px)}.rv.in{opacity:1;transform:none;transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+#tabs a{transition:transform .2s,color .2s}#tabs a:hover{transform:translateY(-2px)}#tabs a:active{transform:scale(1.14)}
+}
+</style>
+<script data-fx>
+(()=>{
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches,cv=document.createElement('canvas');cv.id='fx';cv.setAttribute('aria-hidden','true');document.body.append(cv);
+const g=cv.getContext('2d');let W=0,H=0,P=[],B=[],mx=-999,my=-999,run=0,last=0;
+// one soft glowing dot per colour, drawn once and reused
+const dot=c=>{const k=document.createElement('canvas');k.width=k.height=48;const x=k.getContext('2d'),r=x.createRadialGradient(24,24,0,24,24,24);r.addColorStop(0,'#fff');r.addColorStop(.18,c);r.addColorStop(.45,c+'40');r.addColorStop(1,c+'00');x.fillStyle=r;x.fillRect(0,0,48,48);return k};
+const D=['#8fd0ff','#cdeaff','#6aa8ff'].map(dot),R=Math.random;
+const mk=y=>({x:R()*W,y:y??H+20,r:7+R()*R()*28,v:6+R()*18,w:R()*6.3,a:.35+R()*.6,d:D[R()*3|0],dx:0,dy:0});
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;const n=Math.min(80,Math.max(26,W*H/15000|0));P=Array.from({length:n},()=>mk(R()*H))}
+function frame(t){
+  if(!run)return;const s=Math.min(.05,(t-last)/1000||0);last=t;g.clearRect(0,0,W,H);
+  for(const p of P){
+    const X=p.x-mx,Y=p.y-my,q=X*X+Y*Y;if(q<19600){const l=Math.sqrt(q)||1,f=(140-l)*9*s;p.dx+=X/l*f;p.dy+=Y/l*f}
+    p.dx*=1-3*s;p.dy*=1-3*s;p.w+=s;p.x+=(Math.sin(p.w)*7+p.dx)*s;p.y+=(-p.v+p.dy)*s;
+    if(p.y<-20||p.x<-60||p.x>W+60)Object.assign(p,mk());
+    g.globalAlpha=p.a*(.65+.35*Math.sin(p.w*2));g.drawImage(p.d,p.x-p.r/2,p.y-p.r/2,p.r,p.r)}
+  B=B.filter(b=>(b.l-=s*1.5)>0);
+  for(const b of B){b.x+=b.vx*s;b.y+=b.vy*s;b.vx*=1-2.4*s;b.vy=b.vy*(1-2.4*s)+160*s;const r=b.r*b.l;g.globalAlpha=b.l;g.drawImage(b.d,b.x-r/2,b.y-r/2,r,r)}
+  g.globalAlpha=1;requestAnimationFrame(frame)}
+const go=on=>{if(on&&!run){run=1;last=performance.now();requestAnimationFrame(frame)}else if(!on)run=0};
+size();go(!document.hidden);let rw=innerWidth;
+addEventListener('resize',()=>{if(innerWidth!==rw||Math.abs(innerHeight-H)>160){rw=innerWidth;size()}});
+document.addEventListener('visibilitychange',()=>go(!document.hidden));
+// a press throws sparks
+addEventListener('pointerdown',e=>{if(e.target.closest?.('dialog'))return;const hit=e.target.closest?.('a,button,article'),n=hit?22:10;for(let i=0;i<n&&B.length<140;i++){const a=R()*6.3,v=60+R()*(hit?300:170);B.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+R()*.4,r:10+R()*18,d:D[R()*3|0]})}},{passive:true});
+let cur=null;const off=()=>{cur?.classList.remove('tilt');cur=null};
+addEventListener('pointermove',e=>{
+  mx=e.clientX;my=e.clientY;if(!fine||e.pointerType==='touch')return;
+  const h=document.getElementById('hb2');if(h){h.style.setProperty('--px',(mx/W-.5)*-22+'px');h.style.setProperty('--py',(my/H-.5)*-14+'px')}
+  const c=e.target.closest?.('.soc a,.nw a,article,#shelf button');if(c!==cur){off();cur=c;c?.classList.add('tilt')}
+  if(c){const b=c.getBoundingClientRect(),x=(mx-b.left)/b.width,y=(my-b.top)/b.height,k=b.width>420?5:11;c.style.setProperty('--ry',(x-.5)*k+'deg');c.style.setProperty('--rx',(.5-y)*k+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')}
+},{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>{off();mx=my=-999});addEventListener('pointerup',e=>{if(e.pointerType==='touch')mx=my=-999});addEventListener('pointercancel',()=>{mx=my=-999});
+// sections rise into place the first time they are seen
+if('IntersectionObserver'in window){const io=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);setTimeout(()=>x.target.classList.remove('rv','in'),900)}}),{threshold:.01});for(const i of ['ai','hl','hm','modl','rl','tls','board']){const e=document.getElementById(i);if(e){e.classList.add('rv');io.observe(e)}}}
+})();
+</script>
 </body>
 </html>
