@@ -558,7 +558,7 @@ function donors(D,im){
   wheel('dm',ks.filter(k=>k.startsWith(by)).map(k=>`<button data-k="${k}" aria-pressed="${k===dk}">${M[+k.slice(5)-1]}</button>`).join(''));
   const T={d:['دونيشن','الدونيشن'],b:['بتس','البتس'],g:['قيفت','القيفت']},auto=sup0?.m||{};
   const list=(k,mn)=>{const m=new Map(),add=(n,v,u,i)=>{const l=String(n).replace('@','').toLowerCase(),o=m.get(l)||{n:String(n).replace('@',''),v:0,u:'',i:''};o.v+=v;o.u=o.u||u||'';o.i=o.i||i||'';m.set(l,o)};
-    for(const x of (Array.isArray(auto[mn]?.[k])?auto[mn][k]:[]))add(x.n,+x.v||0,x.u);
+    for(const x of (Array.isArray(auto[mn]?.[k])?auto[mn][k]:[]))if(String(x.l||x.n).toLowerCase()!=='lrayan77')add(x.n,+x.v||0,x.u);
     for(const x of D)if(kindOf(x.game||'')===k&&mk(x)===mn){const v=/\d[\d,.]*/.exec(west(x.game||''));add(x.title,v?parseFloat(v[0].replace(/,/g,''))||0:0,'',im(x))}
     return[...m.values()].sort((a,b)=>b.v-a.v)};
   const A=Object.fromEntries(['d','b','g'].map(k=>[k,list(k,dk)])),k=dc0||['d','b','g'].find(q=>A[q].length)||'d',L=A[k],pre=ks[ks.indexOf(dk)-1],was=pre?list(k,pre).slice(0,10).map(o=>o.n.toLowerCase()):[];

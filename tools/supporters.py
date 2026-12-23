@@ -50,7 +50,7 @@ def twitch():
     for d in days:
         if month(d) < FIRST: continue
         L = get('bits/leaderboard', {'count': 100, 'period': 'month', 'started_at': f'{month(d)}-15T12:00:00Z'})['data']
-        put(month(d), 'b', [{'n': x['user_name'] or x['user_login'], 'l': x['user_login'], 'v': x['score']} for x in L if x['score'] > 0])
+        put(month(d), 'b', [{'n': x['user_name'] or x['user_login'], 'l': x['user_login'], 'v': x['score']} for x in L if x['score'] > 0 and x['user_login'] != CHANNEL])
     # gift subs: Twitch lists the running ones, so each one is counted when it first shows up
     subs, cur = {}, ''
     while True:
@@ -64,6 +64,7 @@ def twitch():
         if old.get(u) != l:
             x = tot.setdefault(l, {'n': n, 'l': l, 'v': 0}); x['v'] += 1; x['n'] = n
     state['subs'] = {u: g[0] for u, g in subs.items()}
+    tot.pop(CHANNEL, None)  # his own gifts are not support from others
     put(mn, 'g', tot.values())
     # pictures of the first ten in each list
     top = [x for k in ('b', 'g') for x in M.get(mn, {}).get(k, [])[:10]]; L = sorted({x['l'] for x in top})
