@@ -428,23 +428,6 @@ async function sync(){
   if(!db){say('ما قدرنا نوصل للموقع. حدّث الصفحة.');return}
   if(!await u.can()){say('');$('sl').hidden=false;$('sl').onclick=()=>siteLogin().then(a=>a?location.reload():say('هالحساب ما عنده صلاحية على الموقع.')).catch(e=>say(window.siteWhy?siteWhy(e):'ما تم تسجيل الدخول.'));return}
   const now=new Date(),prev=new Date(now.getFullYear(),now.getMonth()-1,1),keys=[prev,now].map(d=>d.getFullYear()+'-'+p2(d.getMonth()+1)),last={},full={};let seenLive=null,ready=false,busy=false,t0=0;
-  // the moderators' cards: cover, followers and bio a few times a day, who is live every minute
-  let mates=[],mt=0,mo={},ml='',mw=0;db.collection('mods').onSnapshot(s=>{const L=[...new Set(s.docs.map(d=>{const x=d.data(),k=/twitch\.tv\/(\w{2,25})\/?$/i.exec(x.link||'')?.[1]||(!x.link&&/^@?\w{2,25}$/.test(x.title||'')?x.title.replace('@',''):'');return k.toLowerCase()}).filter(Boolean))].slice(0,90);if(L.join()!==mates.join()){mates=L;mt=0}},()=>{});
-  async function team(){
-    if(!B.token||!B.cid||!mates.length)return;
-    const tw=async q=>{const f=await fetch('https://api.twitch.tv/helix/'+q,{headers:{Authorization:'Bearer '+B.token,'Client-Id':B.cid}});if(!f.ok)throw 0;return f.json()},cdn=u=>/^https:\/\/static-cdn\.jtvnw\.net\//.test(u||'')?u:'';
-    try{
-      if(Date.now()-mt>216e5){
-        const o={};for(const x of (await tw('users?'+mates.map(l=>'login='+l).join('&'))).data||[]){
-          const i=o[x.login]={c:cdn(x.offline_image_url),d:String(x.description||'').slice(0,160)};
-          try{const n=(await tw('channels/followers?broadcaster_id='+x.id)).total;if(n>=0)i.f=n}catch{}
-        }
-        mo=o;mt=Date.now()
-      }
-      const on=((await tw('streams?'+mates.map(l=>'user_login='+l).join('&'))).data||[]).map(x=>x.user_login).filter(l=>mo[l]).sort(),j=JSON.stringify([mo,on]);
-      if(j!==ml||on.length&&Date.now()-mw>6e5){await db.doc('site/mods').set({m:mo,on,at:Date.now()});ml=j;mw=Date.now()}
-    }catch{}
-  }
   async function step(){
     if(busy)return;busy=true;
     try{
@@ -472,7 +455,6 @@ async function sync(){
           seenLive=on;
         }
       }
-      await team();
       say('الموقع يتحدث لحاله، آخر مرة '+new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'}));
     }catch(e){say(e?.code==='quota_exceeded'?'وصلنا حد Firebase المجاني لليوم، يكمل بكرة.':'ما وصل التحديث للموقع، يجرّب بعد دقيقة.')}
     finally{busy=false}
