@@ -31,6 +31,7 @@ button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;cursor:point
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
+.act2 svg{transition:fill .2s,stroke .2s}@media(prefers-reduced-motion:no-preference){.act2 .pop svg{animation:pop .4s cubic-bezier(.2,.9,.3,1.4)}@keyframes pop{35%{transform:scale(1.4)}}}
 #v-ranks .tp{display:block;position:relative;isolation:isolate;overflow:hidden;border-radius:34px;padding:clamp(18px,3vw,38px);border:1px solid #2c4a68;background:radial-gradient(60% 300px at 50% 150px,#2a6da33d,transparent),linear-gradient(180deg,#142130,#0c141e 60%)}
 .tp::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,#8fd0ff08 0 2px,transparent 2px 88px);-webkit-mask:linear-gradient(180deg,#000,transparent 70%);mask:linear-gradient(180deg,#000,transparent 70%)}
 .th{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.th>div:nth-child(2){flex:1 1 200px}.th #tn{display:block!important;margin:0!important;font:800 clamp(22px,3vw,32px)/1.4 "Alexandria",Tahoma,sans-serif!important;text-align:start!important}.th #ts{color:#8fb4d3;font-size:15px;margin:2px 0 0!important}
@@ -483,7 +484,8 @@ const vid=u=>{let l;try{l=new URL(u||'')}catch{return null}if(l.protocol!=='http
   if(/^[\w-]{11}$/.test(y||''))return{u:l.href,n:'YouTube',t:'https://i.ytimg.com/vi/'+y+'/hqdefault.jpg'};
   const n={'tiktok.com':'TikTok','twitch.tv':'Twitch','clips.twitch.tv':'Twitch','streamable.com':'Streamable','drive.google.com':'Drive','medal.tv':'Medal','x.com':'X','instagram.com':'Instagram'}[h];return n?{u:l.href,n,t:''}:null};
 // likes need their own rule in Firebase; until it is there the button simply stays away
-function likesOn(){if(!HOST||!db||likes||likeOff)return;likeOff=1;siteUser().then(u=>{me=u?.id||''}).catch(()=>{});db.collection('likes').onSnapshot(s=>{likes=s.docs.map(d=>({a:d.data().a,u:d.id.slice(String(d.data().a).length+1)}));extra()},()=>{likes=null})}
+function hearts(){for(const b of $('artl').querySelectorAll('[data-l]')){const n=likes.filter(l=>l.a===b.dataset.l),on=String(n.some(l=>l.u===me)),t=b.querySelector('span');if(t.textContent!==String(n.length))t.textContent=n.length;if(b.getAttribute('aria-pressed')!==on){b.setAttribute('aria-pressed',on);b.classList.toggle('pop',on==='true')}}}
+function likesOn(){if(!HOST||!db||likes||likeOff)return;likeOff=1;siteUser().then(u=>{me=u?.id||''}).catch(()=>{});db.collection('likes').onSnapshot(s=>{const first=!likes;likes=s.docs.map(d=>({a:d.data().a,u:d.id.slice(String(d.data().a).length+1)}));if(first)extra();else hearts()},()=>{likes=null})}
 function extra(){
   if(inG)likesOn();
   const g=k=>xs.filter(x=>x.k===k),ed=x=>can?`<div class="row"><button data-e="${esc(x.id)}">تعديل</button></div>`:'',o=aopen(),none=t=>`<p class="none">${t}</p>`;
@@ -799,7 +801,7 @@ if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 .tilt{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.045)!important;border-color:var(--sky)!important;box-shadow:0 18px 44px #02060ccc,0 0 26px #8fd0ff3d;z-index:2}
 .soc a::before,.nw a::before,article::before,#shelf button::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#c9e9ff3b,transparent 70%)}
 .soc a.tilt::before,.nw a.tilt::before,article.tilt::before,#shelf button.tilt::before{opacity:1}
-.soc a:active,.nw a:active,article:active,#shelf button:active{transform:scale(1.075)!important}
+.soc a:active,.nw a:active,article:not(:has(.act2 button:active)):active,#shelf button:active{transform:scale(1.075)!important}
 .md a:hover img,.md a:hover i,.md a:active img,.md a:active i{transform:scale(1.22);border-color:var(--sky);box-shadow:0 0 24px #8fd0ff80}.md a:hover span{color:var(--sky)}
 .pod>div:hover{transform:translateY(-8px)}
 .btns .go,#cta{position:relative;overflow:hidden}.btns a:hover,.btns button:hover,#cta:hover{transform:scale(1.07);box-shadow:0 0 30px #8fd0ff80}.btns a:active,.btns button:active,#cta:active{transform:scale(1.13)}
