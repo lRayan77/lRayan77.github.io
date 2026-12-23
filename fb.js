@@ -1,0 +1,98 @@
+// Connects the pages to Firebase and gives them the small set of calls they use:
+// claude.use('db' | 'user' | 'assets'), plus siteSrc, siteLogin, siteLogout, siteUser and siteSend.
+(() => {
+const V = 'https://www.gstatic.com/firebasejs/13.5.0/';
+const CONFIG = {
+  apiKey: 'AIzaSyDOZJKza1UwNpkyM8QcTS3d_S9eKSwmNpE',
+  authDomain: 'lrayan77.firebaseapp.com',
+  projectId: 'lrayan77',
+  storageBucket: 'lrayan77.firebasestorage.app',
+  messagingSenderId: '39092118304',
+  appId: '1:39092118304:web:1c93d552a87d7adebdad45'
+};
+const ready = (async () => {
+  const [a, au, f] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(V + 'firebase-' + n + '.js')));
+  const app = a.initializeApp(CONFIG), auth = au.getAuth(app);
+  const fs = f.initializeFirestore(app, { ignoreUndefinedProperties: true });
+  await auth.authStateReady();
+  return { au, auth, f, fs };
+})();
+ready.catch(() => {});
+
+const CODE = { 'permission-denied': 'invalid_argument', 'resource-exhausted': 'quota_exceeded' };
+const fail = e => ({ code: CODE[e?.code] || e?.code || 'unavailable', message: String(e?.message || '') });
+const go = async fn => { const x = await ready; try { return await fn(x); } catch (e) { throw fail(e); } };
+const wrap = s => ({ id: s.id, exists: s.exists(), data: () => s.data(), metadata: { fromCache: s.metadata.fromCache } });
+const listen = ({ f }, ref, map, next, error) => f.onSnapshot(ref, { includeMetadataChanges: true }, s => next(map(s)), e => error?.(fail(e)));
+
+const doc = p => ({
+  get: () => go(async ({ f, fs }) => wrap(await f.getDoc(f.doc(fs, p)))),
+  set: v => go(({ f, fs }) => f.setDoc(f.doc(fs, p), v)),
+  update: v => go(({ f, fs }) => f.updateDoc(f.doc(fs, p), v)),
+  delete: () => go(({ f, fs }) => f.deleteDoc(f.doc(fs, p))),
+  onSnapshot: (next, error) => { ready.then(x => listen(x, x.f.doc(x.fs, p), wrap, next, error), e => error?.(fail(e))); }
+});
+const collection = p => ({
+  add: v => go(({ f, fs }) => f.addDoc(f.collection(fs, p), v)),
+  onSnapshot: (next, error) => {
+    ready.then(x => listen(x, x.f.collection(x.fs, p), s => ({ docs: s.docs.map(wrap), metadata: { fromCache: s.metadata.fromCache } }), next, error), e => error?.(fail(e)));
+  }
+});
+
+// ---------- pictures: small JPEGs kept in the database, remembered by the browser after the first visit ----------
+const JPG = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+async function shrink(blob) {
+  let b;
+  try { b = await createImageBitmap(blob); } catch { throw { code: 'unsupported_type', message: 'ما قدرنا نفتح هالصورة، جرّب صورة ثانية.' }; }
+  for (let side = 1100, q = .82; side > 300; side *= .8, q -= .04) {
+    const k = Math.min(1, side / Math.max(b.width, b.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(b.width * k)); c.height = Math.max(1, Math.round(b.height * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height);
+    const d = c.toDataURL('image/jpeg', q);
+    if (d.length < 450000) return d;
+  }
+  throw { code: 'unsupported_type', message: 'الصورة كبيرة، جرّب وحدة أصغر.' };
+}
+const pics = new Map();
+const blank = id => 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#' + id;
+const keep = async (id, d) => { try { await (await caches.open('site-pictures')).put('/pictures/' + id, new Response(d)); } catch {} };
+async function data(id) {
+  try { const r = await (await caches.open('site-pictures')).match('/pictures/' + id); if (r) return await r.text(); } catch {}
+  const s = await doc('img/' + id).get(), d = s.exists ? s.data().d : '';
+  if (!JPG.test(d)) return '';
+  keep(id, d); return d;
+}
+async function show(id) {
+  try {
+    const d = await data(id); if (!d) return;
+    const u = URL.createObjectURL(await (await fetch(d)).blob()); pics.set(id, u);
+    for (const i of document.images) if (i.src.endsWith('#' + id)) i.src = u;
+  } catch { pics.delete(id); }
+}
+window.siteSrc = id => { const p = pics.get(id); if (p) return p; if (p === undefined) { pics.set(id, ''); show(id); } return blank(id); };
+window.sitePic = data;
+const assets = {
+  async upload(blob) {
+    const d = await shrink(blob), id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('');
+    await doc('img/' + id).set({ d }); keep(id, d); return { id };
+  },
+  async delete(id) { await doc('img/' + id).delete(); try { await (await caches.open('site-pictures')).delete('/pictures/' + id); } catch {} }
+};
+
+// ---------- who is here: the security rules decide, this only asks them ----------
+let admin;
+const isAdmin = () => admin ??= (async () => {
+  const { auth } = await ready; if (!auth.currentUser) return false;
+  try { await doc('private/ping').get(); return true; } catch { return false; }
+})();
+window.siteUser = async () => { const { auth } = await ready; return auth.currentUser ? { id: auth.currentUser.uid, email: auth.currentUser.email } : null; };
+window.siteLogin = async () => { const { au, auth } = await ready; await au.signInWithPopup(auth, new au.GoogleAuthProvider()); admin = undefined; return isAdmin(); };
+window.siteLogout = async () => { const { au, auth } = await ready; await au.signOut(auth); admin = undefined; };
+// a follower's recap waits in the inbox, one per person per year, until the owner accepts it
+window.siteSend = async (title, note, blob, year) => {
+  const u = await siteUser(); if (!u) throw { code: 'invalid_argument' };
+  await doc('inbox/' + u.id + '_' + year).set({ title, note, year, d: await shrink(blob), at: Date.now() });
+};
+const db = { doc, collection }, user = { can: isAdmin };
+window.claude = { use: async n => { try { await ready; } catch { return null; } return { db, user, assets }[n] || null; } };
+})();
