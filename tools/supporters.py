@@ -78,23 +78,23 @@ def streamlabs():
     ident = {'client_id': E('STREAMLABS_ID'), 'client_secret': E('STREAMLABS_SECRET'), 'redirect_uri': BACK}
     if E('STREAMLABS_CODE') and E('STREAMLABS_ID'):
         t = call(SL + 'token', {**ident, 'grant_type': 'authorization_code', 'code': E('STREAMLABS_CODE')}); state['sl'] = {'a': t['access_token'], 'r': t.get('refresh_token')}
-    own = E('STREAMLABS_TOKEN')  # "Your API Access Token" from his Streamlabs settings
-    if not own and not state.get('sl'): print('Streamlabs: not connected yet'); return
+    own = E('STREAMLABS_TOKEN')  # "Your API Access Token" from his Streamlabs settings: opens the old list only, 20 donations, no paging
+    if own:
+        L = call(SL.replace('v2.0/', '') + 'donations?' + urllib.parse.urlencode({'access_token': own}))['donations']; seen = state.setdefault('dn', []); new = 0
+        for x in L:
+            mn = x['created_at'][:7]; n = str((x.get('donator') or {}).get('name') or '').strip()[:40]
+            if x['id'] in seen or mn < FIRST or not n or x['currency'] != 'USD': continue
+            seen.append(x['id']); new += 1; rows = {y['l']: y for y in M.get(mn, {}).get('d', [])}
+            y = rows.setdefault(n.lower(), {'n': n, 'l': n.lower(), 'v': 0}); y['v'] = round(y['v'] + float(x['amount']), 2); put(mn, 'd', rows.values())
+        del seen[:-500]; print('Streamlabs: ok', len(L), 'in the list,', new, 'new'); return
+    if not state.get('sl'): print('Streamlabs: not connected yet'); return
     def page(q):
-        if own:
-            why = []
-            for v in (('v2.0', 'v1.0') if not page.v else (page.v,)):
-                a = SL.replace('v2.0', v) + 'donations?' + urllib.parse.urlencode({**q, **({'access_token': own} if v == 'v1.0' else {})})
-                try: r = call(a, headers={'Authorization': 'Bearer ' + own} if v == 'v2.0' else {})['data']; page.v = v; return r
-                except urllib.error.HTTPError as e: why.append(f'{v} {e.code} {e.read()[:120].decode(errors="replace")}')
-            raise RuntimeError(' | '.join(why).replace(own, '***'))
         ask = lambda: call(SL + 'donations?' + urllib.parse.urlencode(q), headers={'Authorization': 'Bearer ' + state['sl']['a']})['data']
         try: return ask()
         except urllib.error.HTTPError as e:
             if e.code != 401 or not state['sl'].get('r'): raise
             t = call(SL + 'token', {**ident, 'grant_type': 'refresh_token', 'refresh_token': state['sl']['r']}); state['sl'] = {'a': t['access_token'], 'r': t.get('refresh_token') or state['sl']['r']}
             return ask()
-    page.v = ''
     keep = max(FIRST, month(now.replace(day=1) - timedelta(days=1))); T, seen, q = {}, set(), {'limit': 100, 'currency': 'USD'}
     for _ in range(40):
         L = page(q); fresh = [x for x in L if x['donation_id'] not in seen]
