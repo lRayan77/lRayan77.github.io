@@ -82,6 +82,8 @@ const assets = {
 // ---------- who is here: the security rules decide, this only asks them ----------
 let admin;
 const isAdmin = () => admin ??= (async () => {
+  // editing is offered only on the pages made for it (admin.html and bot.html)
+  if (!window.SITE_ADMIN) return false;
   const { auth } = await ready; if (!auth.currentUser) return false;
   try { await doc('private/ping').get(); return true; } catch { return false; }
 })();

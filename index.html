@@ -58,7 +58,7 @@ button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;cursor:point
 <div id="v-about">
 <div class="hero"><div class="w"><div><h1 id="an">حياكم الله</h1><p id="ap"></p><div class="btns"><a class="go" id="al" target="_blank" rel="noopener" hidden>شاهد البث</a><button id="lv" hidden></button><button id="ae" hidden>عدّل التعريف</button></div></div>
 <div class="frame" id="af"></div></div></div>
-<main class="w"><div class="info" id="ai"></div><div class="row" id="adm" style="margin-top:28px" hidden><button id="bk">احفظ نسخة كاملة</button><button id="rs2" hidden>استرجع نسخة</button><input id="rf" type="file" accept=".json,application/json" hidden><a id="bl" href="bot.html" hidden>صفحة البوت</a><button id="lgb" hidden></button><span id="lm" role="status"></span></div></main></div>
+<main class="w"><div class="info" id="ai"></div><div class="row" id="adm" style="margin-top:28px" hidden><button id="bk">احفظ نسخة كاملة</button><button id="rs2" hidden>استرجع نسخة</button><input id="rf" type="file" accept=".json,application/json" hidden><a id="bl" href="bot.html" hidden>صفحة البوت</a><a id="vw" href="./" hidden>شوفه مثل الناس</a><button id="lgb" hidden></button><span id="lm" role="status"></span></div></main></div>
 <style>
 .nav{background:var(--deep);color:#fff;padding-block:14px}
 .yrs,.mos{display:flex;gap:6px;overflow-x:auto;padding:4px 3px;scrollbar-width:thin}
@@ -177,7 +177,7 @@ dialog input:not([type=checkbox]),dialog textarea,dialog select,.pick{display:bl
 <div class="act"><button class="go">حدّث</button><button type="button" id="tc">إلغاء</button></div></form></dialog>
 <dialog id="big" aria-label="الصورة"><img id="bigi" alt=""><button id="bigx">إغلاق</button></dialog>
 
-<script src="fb.js"></script>
+<script src="fb.js?v=a9bccf68"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -373,8 +373,10 @@ $('rf').onchange=async()=>{
 };
 $('lgb').onclick=async()=>{try{if(await siteUser())await siteLogout();else await siteLogin();location.reload()}catch{$('lm').textContent='ما تم تسجيل الدخول.'}};
 async function admin(){
-  $('adm').hidden=!can&&!HOST;$('bk').hidden=!can;if(!HOST)return;
-  const u=await siteUser();$('rs2').hidden=$('bl').hidden=!can;$('lgb').hidden=false;$('lgb').textContent=u?'خروج':'دخول المدير';
+  const edit=HOST&&window.SITE_ADMIN;$('adm').hidden=HOST?!edit:!can;$('bk').hidden=!can;if(!edit)return;
+  // on the editing page the bar sits on top
+  $('msg').parentElement.prepend($('adm'));$('adm').style.margin='12px 0';
+  const u=await siteUser();$('rs2').hidden=$('bl').hidden=$('vw').hidden=!can;$('lgb').className=u?'':'go';$('lgb').hidden=false;$('lgb').textContent=u?'خروج':'سجّل دخولك عشان تعدّل';
   if(u&&!can)$('lm').textContent='هالحساب ما عنده صلاحية تعديل.';
 }
 $('ra').onclick=()=>open(null,{},null,'recap');
