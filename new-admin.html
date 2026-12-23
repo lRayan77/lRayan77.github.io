@@ -123,8 +123,24 @@ button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;cursor:point
 @media(max-width:699px){#foot:not([hidden]){padding:54px 16px 44px;border-radius:32px;margin-bottom:14px}#fs{gap:10px;margin-top:-.4em}#fs a{width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){#fs a{transition:none}}
 </style>
+<style>
+#sp{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(60% 50% at 50% 45%,#0f2338,#05080d 75%);transition:opacity .6s,visibility .6s;animation:spx .5s 9s forwards}
+#sp.go9{opacity:0;visibility:hidden}
+@keyframes spx{to{opacity:0;visibility:hidden}}
+.so{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.so img{width:112px;height:112px;border-radius:50%;object-fit:cover}
+.so i{position:absolute;inset:0;border-radius:50%;border:3px solid #22384e;border-top-color:#8fd0ff;animation:spr 1.1s linear infinite}
+@keyframes spr{to{transform:rotate(1turn)}}
+#sp b{font:800 clamp(38px,8vw,58px)/1.2 "Alexandria",Tahoma,sans-serif;background:linear-gradient(#fff 35%,#8fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sl9{width:200px;height:3px;border-radius:9px;background:#1c2d3f;overflow:hidden}
+.sl9 u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#2b6ea6,#cdeaff);transform-origin:right;animation:spl 5s cubic-bezier(.1,.7,.2,1) both}[lang=en] .sl9 u{transform-origin:left}
+#sp.go9 .sl9 u{animation:none}
+@keyframes spl{from{transform:scaleX(0)}to{transform:scaleX(.94)}}
+@media(prefers-reduced-motion:reduce){.so i{animation-duration:4s}}
+</style>
 </head>
 <body>
+<div id="sp" aria-hidden="true"><div class="so"><i></i><img src="icon.png" alt=""></div><b dir="ltr">lRayan77</b><span class="sl9"><u></u></span></div>
 <style>
 html{overflow-anchor:none;scroll-padding-top:72px}
 #tabs{background:var(--night);color:#fff;position:sticky;top:0;z-index:5}#tabs .w{display:flex;max-width:none;padding-inline:0}
@@ -498,6 +514,12 @@ async function air(){
 setInterval(air,60000);document.addEventListener('visibilitychange',air);
 // a moderator's name opens their channel: the saved link, or the name itself when it is a Twitch user name
 const chan=x=>web(x.link)||(/^@?\w{2,25}$/.test(x.title||'')?'https://www.twitch.tv/'+x.title.replace('@','').toLowerCase():'');
+let op=0;
+function opened(f){
+  if(op++)return;const e=$('sp'),bye=()=>{if(!e.isConnected||e.classList.contains('go9'))return;e.classList.add('go9');setTimeout(()=>e.remove(),750)};
+  const h=$('hb1');if(!f||h.complete&&h.naturalWidth)return setTimeout(bye,350);
+  h.addEventListener('load',()=>setTimeout(bye,150),{once:true});h.addEventListener('error',bye,{once:true});setTimeout(bye,3500);
+}
 function rest(){
   recap();
   const a=about||{},live=web(a.link);
@@ -515,6 +537,7 @@ function rest(){
   const hd=u=>{try{const p=new URL(u).pathname.split('/').filter(Boolean).pop()||'';return /^@?[\w.-]{2,30}$/.test(p)?'@'+p.replace('@',''):''}catch{return''}},go2='<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
   const so=[...(live?[['twitch','تويتش',a.link,hd(live),'البث هنا']]:[]),...ac.map(([k,n])=>[{yt:'youtube',tt:'tiktok',dc:'discord',tw:'x-twitter',ig:'instagram'}[k],n,a[k],k==='dc'?'سيرفرنا':hd(a[k]),''])];
   $('ai').innerHTML=so.length?`<div class="sec"><span class="num" aria-hidden="true">01</span><div class="tt"><h2 class="ht">مركز التواصل<small lang="en" aria-hidden="true">SOCIAL HUB</small></h2></div></div><div class="soc">${so.map(([c,n,u,h,t])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener"><i class="br fa-${c}" aria-hidden="true"></i><span><b>${n}</b><small dir="auto">${esc(h)}</small></span>${t?`<em>${t}</em>`:''}${go2}</a>`).join('')}</div>`:'';
+  if(aok)opened(f);
   $('foot').hidden=!a.title;$('fn').textContent=a.title||'';$('fy').textContent=`© ${now.getFullYear()} ${a.title||''}.`;
   $('fs').innerHTML=so.map(([c,n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}" title="${n}"><i class="fa-brands fa-${c}" aria-hidden="true"></i></a>`).join('');
   $('ma').hidden=!can||!mok;
