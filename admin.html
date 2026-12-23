@@ -32,9 +32,13 @@ button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;cursor:point
 </head>
 <body>
 <style>
-#tabs{background:var(--night);color:#fff}#tabs .w{display:flex;gap:2px}
-#tabs a{flex:1 1 auto;max-width:150px;white-space:nowrap;text-align:center;color:#d5dde3;text-decoration:none;padding:13px 2px 10px;border-bottom:4px solid transparent;font:700 clamp(15px,4.3vw,19px)/1.4 "Baloo Bhaijaan 2","IBM Plex Sans Arabic",Tahoma,sans-serif}
-#tabs [aria-current]{color:var(--butter);border-color:var(--butter)}
+html{overflow-anchor:none;scroll-padding-top:72px}
+#tabs{background:var(--night);color:#fff;position:sticky;top:0;z-index:5}#tabs .w{display:flex;align-items:center;gap:24px;padding-block:9px}
+#br{display:none;align-items:center;gap:11px;min-width:0;font:700 21px/1.3 "Baloo Bhaijaan 2","IBM Plex Sans Arabic",Tahoma,sans-serif}#br img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 30%;flex:none}#br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs .tl{display:flex;flex:1;justify-content:space-between;gap:2px}
+#tabs a{flex:1 1 auto;white-space:nowrap;text-align:center;color:#d5dde3;text-decoration:none;padding:9px 4px 7px;border-radius:12px;font:700 clamp(15px,4.2vw,18px)/1.4 "Baloo Bhaijaan 2","IBM Plex Sans Arabic",Tahoma,sans-serif}
+#tabs a:hover{background:#ffffff14}#tabs [aria-current],#tabs [aria-current]:hover{background:var(--butter);color:var(--night)}
+@media(min-width:700px){#br{display:flex}#tabs .tl{flex:none;margin-inline-start:auto;gap:6px}#tabs a{padding-inline:20px}}
 #msg{color:var(--link);font-weight:500}#msg:not(:empty){padding-block:10px}
 .hero{background:radial-gradient(ellipse 60% 90% at 50% 0,#6c8091,#46596a);color:#fff;border-bottom:16px solid #b98e78}
 .hero .w{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 32px;align-items:center;padding-top:32px}
@@ -56,7 +60,7 @@ button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;cursor:point
 .frame{position:relative}.frame.on::after{content:"مباشر";position:absolute;top:4px;inset-inline-start:4px;background:#b23a3a;color:#fff;font-weight:700;border-radius:8px;padding:2px 14px}
 #modl>h2{font-size:26px;margin:22px 0 10px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 14px;align-items:start}
 </style>
-<nav id="tabs" aria-label="صفحات الموقع"><div class="w"><a href="#about">عني</a><a href="#stream">البث</a><a href="#ranks">التوب</a><a href="#recap">ريكاب</a><a href="#mods">المشرفين</a></div></nav>
+<nav id="tabs" aria-label="صفحات الموقع"><div class="w"><div id="br"></div><div class="tl"><a href="#about">عني</a><a href="#stream">البث</a><a href="#ranks">التوب</a><a href="#recap">ريكاب</a><a href="#mods">المشرفين</a></div></div></nav>
 <div id="livebar" hidden><div class="w"><i class="dot"></i><b>البث شغال الحين</b><span id="lt"></span><a id="lb" target="_blank" rel="noopener">ادخل البث</a></div></div>
 <div class="w"><p id="msg" role="status">جاري التحميل…</p></div>
 <div id="v-about">
@@ -225,6 +229,7 @@ function rest(){
   recap();
   const a=about||{},live=web(a.link);
   $('an').textContent=a.title||'حياكم الله';
+  {const h=(okId(a.img)?`<img src="${src(a.img)}" alt="">`:'')+`<span dir="auto">${esc(a.title||'')}</span>`;if($('br').dataset.h!==h){$('br').dataset.h=h;$('br').innerHTML=h}}
   $('ap').textContent=a.when?'مواعيد البث: '+a.when:!aok?'':a.title?'':can?'اضغط «عدّل التعريف» واكتب اسمك ونبذة عنك ورابط بثك.':'التعريف جاي قريب.';
   $('al').hidden=!live;if(live)$('al').href=live;
   $('ae').hidden=!can||!aok;$('ae').className=live?'':'go';
