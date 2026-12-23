@@ -118,7 +118,16 @@ window.siteLogout = async () => { const { au, auth } = await ready; await au.sig
 // a follower's recap waits in the inbox, one per person per year, until the owner accepts it
 window.siteSend = async (title, note, blob, year) => {
   await siteEnter(); const u = await siteUser(); if (!u) throw { code: 'invalid_argument' };
-  await doc('inbox/' + u.id + '_' + year).set({ title, note, year, d: typeof blob === 'string' ? blob : await shrink(blob), at: Date.now() });
+  let id = u.id + '_' + year;
+  // drawings have five waiting places each, so a new one never replaces one still waiting
+  if (year === 2099) {
+    const free = n => doc('inbox/' + id + (n ? '_' + n : '')).get().then(s => !s.exists);
+    let n = 0;
+    try { while (n < 5 && !await free(n)) n++; } catch (e) { if (e.code !== 'invalid_argument') throw e; n = 0; }
+    if (n > 4) throw { code: 'unsupported_type', message: 'عندك 5 أعمال تنتظر الموافقة. انتظر لين يراجعها المدير وارفع بعدها.' };
+    if (n) id += '_' + n;
+  }
+  await doc('inbox/' + id).set({ title, note, year, d: typeof blob === 'string' ? blob : await shrink(blob), at: Date.now() });
 };
 const db = { doc, collection }, user = { can: isAdmin };
 window.claude = { use: async n => { try { await ready; } catch { return null; } return { db, user, assets }[n] || null; } };
