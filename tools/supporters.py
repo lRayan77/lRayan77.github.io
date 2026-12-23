@@ -102,6 +102,11 @@ for name, job in (('Twitch', twitch), ('Streamlabs', streamlabs)):
     try: job()
     except urllib.error.HTTPError as e: problems.append(f'{name}: {e.code} {e.read()[:200].decode(errors="replace")}')
     except Exception as e: problems.append(f'{name}: {type(e).__name__} {e}')
+# a donor who is already known from bits or gifts gets the same picture
+known = {q: x['u'] for m in M.values() for k in ('b', 'g') for x in m.get(k, []) if x.get('u') for q in (x['l'], x['n'].lower())}
+for m in M.values():
+    for x in m.get('d', []):
+        if x['l'].lstrip('@') in known: x['u'] = known[x['l'].lstrip('@')]
 save()
 for p in problems: print('PROBLEM', p)
 sys.exit(1 if problems else 0)
