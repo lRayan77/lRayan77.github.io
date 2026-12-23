@@ -301,6 +301,13 @@ header{padding:0}main{padding-block:0 10px!important}#v-about main{padding-top:4
 .wall .hit{border-color:var(--sky);box-shadow:0 0 34px #8fd0ff80}
 @media(max-width:699px){.g2{grid-template-columns:minmax(0,1fr)}.ghero,.door{border-radius:24px}.gcard{border-radius:24px}.wall h3{font-size:15px}.wall article>div{padding:10px 11px}.act2 button{padding:3px 11px;font-size:13px;min-height:40px}}
 </style>
+<style>
+.ctl .mos{position:relative;display:block;width:128px;height:132px;max-width:none;overflow:hidden auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;padding:44px 0;flex-wrap:nowrap;border-radius:22px;background:linear-gradient(#5aa0d8,#5aa0d8) 50% 43px/76% 1px no-repeat,linear-gradient(#5aa0d8,#5aa0d8) 50% 88px/76% 1px no-repeat,linear-gradient(180deg,#0d1622,#1a2738 50%,#0d1622);border:1px solid #2c4058;-webkit-mask:linear-gradient(180deg,#0006,#000 34%,#000 66%,#0006);mask:linear-gradient(180deg,#0006,#000 34%,#000 66%,#0006)}
+.ctl .mos::-webkit-scrollbar{display:none}.ctl .mos button,.ctl .mos button[aria-pressed=true]{display:block;width:calc(100% - 14px);height:44px;min-height:0;margin:0 auto;padding:0;scroll-snap-align:center;background:none;color:#b9c8d8;font:700 17px/48px Tajawal,"IBM Plex Sans Arabic",Tahoma,sans-serif;border-radius:14px;transition:color .15s,background .15s}
+.ctl .mos button.mid{background:var(--sky);color:var(--night)}
+.ctl .mos.one{height:46px;padding:0;overflow:hidden;background:none;border:0;-webkit-mask:none;mask:none;width:112px}
+@media(max-width:699px){.ctl .mos{width:118px}}
+</style>
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
 <h2 id="dt"></h2>
 <div class="two" data-k="log"><label>القسم<select id="cat"><option value="goal">هدف</option><option value="event">فعالية</option><option value="watch">تابعناه</option><option value="play">لعبناه</option><option value="win">إنجاز</option></select></label><label>الشهر<input id="month" type="month"></label></div>
@@ -472,7 +479,7 @@ function topbox(){
   const H=[170,122,88],K3=['#ecd394','#c9d8e4','#e6b9a5'];
   const by=tk.slice(0,4);
   $('ty').innerHTML=[...new Set(ks.map(k=>k.slice(0,4)))].map(v=>`<button data-y="${v}" aria-pressed="${v===by}">${v}</button>`).join('');
-  $('tm').innerHTML=ks.filter(k=>k.startsWith(by)).map(k=>`<button data-k="${k}" aria-pressed="${k===tk}">${M[+k.slice(5)-1]}</button>`).join('');
+  wheel('tm',ks.filter(k=>k.startsWith(by)).map(k=>`<button data-k="${k}" aria-pressed="${k===tk}">${M[+k.slice(5)-1]}</button>`).join(''));
   $('tn').textContent='توب 10 في '+M[+tk.slice(5)-1]+' '+tk.slice(0,4);
   $('ts').textContent=L.length?`${n(t.people)} شخص كتبوا ${n(t.msgs)} رسالة هالشهر.`:'ينزل التوب هنا لحاله بعد البث.';
   $('pod').innerHTML=[1,0,2].map(i=>`<div>${L[i]?`${face(L[i])}<b dir="auto">${esc(L[i].n)}</b><span>${n(L[i].a)} دقيقة تفاعل</span>`:''}<div style="height:${H[i]}px;background:${K3[i]}">${i+1}</div></div>`).join('');
@@ -485,7 +492,7 @@ function render(){
   const inY=items.filter(x=>yr(x)===y),L=inY.filter(x=>mo(x)===m).sort((a,b)=>(a.cat==='event'&&b.cat==='event'?(a.ev||'~').localeCompare(b.ev||'~'):0)||(a.at||0)-(b.at||0));
   const ys=years();
   $('years').innerHTML=ys.map(v=>`<button data-y="${v}" aria-pressed="${v===y}">${v}</button>`).join('');
-  $('months').innerHTML=M.map((n,i)=>{if(y===Y0&&i<M0)return'';return `<button data-m="${i}" aria-pressed="${i===m}">${n}</button>`}).join('');
+  wheel('months',M.map((n,i)=>{if(y===Y0&&i<M0)return'';return `<button data-m="${i}" aria-pressed="${i===m}">${n}</button>`}).join(''));
   for(const b of $('shelf').children){b.setAttribute('aria-pressed',b.dataset.c===cat)}
   $('mt').textContent=M[m]+' '+y;
   $('add').hidden=!can||!ready;
@@ -494,7 +501,13 @@ function render(){
     const l=L.filter(x=>x.cat===k||k==='win'&&x.cat==='goal'&&st(x)==='done'); // a reached goal shows in both
     return `<section><h2>${C[k].n}${can?`<button class="plus" data-a="${k}" aria-label="أضف في ${C[k].n}">+</button>`:''}</h2><div>${l.map(x=>card(x,k)).join('')||`<p class="none">${can?'فاضي للحين، اضغط + وأضف.':'ما فيه شي للحين.'}</p>`}</div></section>`}).join(''):'';
 }
-const center=(ids=['months','years'])=>{for(const i of ids){const p=$(i),b=p.querySelector('[aria-pressed=true]');if(b){const a=b.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollLeft+=a.left+a.width/2-q.left-q.width/2}}};
+// the list is rebuilt only when its months change, so a turning wheel is never interrupted
+function wheel(id,h){const p=$(id),k=h.replace(/ aria-pressed="\w+"/g,'');if(p.dataset.k!==k){p.dataset.k=k;p.innerHTML=h;p.classList.toggle('one',p.children.length<2);requestAnimationFrame(()=>{center([id],1);turn(p)})}else{const t=document.createElement('div');t.innerHTML=h;[...t.children].forEach((b,i)=>p.children[i].setAttribute('aria-pressed',b.getAttribute('aria-pressed')))}}
+const near=p=>{const c=p.scrollTop+p.clientHeight/2;let n=null,d=1e9;for(const b of p.children){const q=Math.abs(b.offsetTop+b.offsetHeight/2-c);if(q<d){d=q;n=b}}return n};
+const turn=p=>{const c=p.scrollTop+p.clientHeight/2,n=near(p);for(const b of p.children){const q=(b.offsetTop+b.offsetHeight/2-c)/44,a=Math.min(2,Math.abs(q));b.classList.toggle('mid',b===n);b.style.transform=`perspective(320px) rotateX(${Math.max(-60,Math.min(60,q*-32))}deg) scale(${1-a*.1})`;b.style.opacity=1-a*.42}};
+for(const id of['months','tm']){const p=$(id);let f=0,t=0;const done=()=>{clearTimeout(t);const b=near(p);if(b&&b.getAttribute('aria-pressed')!=='true')b.click()};
+  p.addEventListener('scroll',()=>{if(!f)f=requestAnimationFrame(()=>{f=0;turn(p)});clearTimeout(t);t=setTimeout(done,170)},{passive:true})}
+const center=(ids=['months','years'],jump)=>{for(const i of ids){const p=$(i),b=p.querySelector('[aria-pressed=true]');if(b&&p.classList.contains('mos')){p.scrollTo({top:b.offsetTop+b.offsetHeight/2-p.clientHeight/2,behavior:jump||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}else if(b){const a=b.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollLeft+=a.left+a.width/2-q.left-q.width/2}}};
 function shape(){
   document.querySelectorAll('#f [data-k]').forEach(e=>e.hidden=e.dataset.k!==kind);
   $('nl').textContent=kind==='about'?'نبذة عنك':'تفاصيل (اختياري)';
@@ -529,7 +542,7 @@ async function run(fn,where){
   finally{busy=false;$('save').disabled=false;$('save').textContent='حفظ'}
 }
 $('shelf').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;render();const q=$('mt').getBoundingClientRect();if(q.top>innerHeight*.55)$('mt').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=$('months').scrollLeft;if(b.dataset.y){if(+b.dataset.y!==y){y=+b.dataset.y;m=y===Y0?M0:y===now.getFullYear()?now.getMonth():0}}else m=+b.dataset.m;render();if(b.dataset.y)center();else $('months').scrollLeft=s;$('nav').querySelector(b.dataset.y?`[data-y="${y}"]`:`[data-m="${m}"]`)?.focus({preventScroll:true})};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=$('months').scrollLeft;if(b.dataset.y){if(+b.dataset.y!==y){y=+b.dataset.y;m=y===Y0?M0:y===now.getFullYear()?now.getMonth():0}}else m=+b.dataset.m;render();if(b.dataset.y)center();else center(['months']);$('nav').querySelector(b.dataset.y?`[data-y="${y}"]`:`[data-m="${m}"]`)?.focus({preventScroll:true})};
 $('add').onclick=()=>openForm();$('cancel').onclick=()=>$('dlg').close();$('cat').onchange=shape;
 $('lv').onclick=()=>{const on=!isOn();run(()=>db.doc('site/live').set({on,at:Date.now()}),$('msg'))};setInterval(()=>{if(lok)rest()},60000);
 $('ae').onclick=()=>openForm(about?{...about,id:'about'}:null,null,null,'about');$('ma').onclick=()=>openForm(null,{},null,'mod');
@@ -637,7 +650,7 @@ $('tnav').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const x=$('tm').scrollLeft,v=b.dataset.y;
   // a year opens on this month when it is the current year, else on its first month
   if(v){if(v!==tk.slice(0,4))tk=+v===now.getFullYear()?key(+v,now.getMonth()):key(+v,+v===Y0?M0:0)}else tk=b.dataset.k;
-  topbox();if(v)center(['tm']);else $('tm').scrollLeft=x;
+  topbox();if(v)center(['tm']);else center(['tm']);
   $('tnav').querySelector('[data-'+(v?`y="${v}"`:`k="${tk}"`)+']')?.focus({preventScroll:true});
 };
 $('tu').onclick=()=>{sure='';$('tx').value='';$('te').textContent='';$('td').showModal()};$('tc').onclick=()=>$('td').close();
@@ -724,7 +737,7 @@ if(hot?.ready)hot.ready(boot);else boot(hot?.data);
       // entries saved before sections existed are achievements
       items=s.docs.map(d=>{const v=d.data();return{...v,cat:C[v.cat]?v.cat:'win',id:d.id}});
       if(!s.metadata.fromCache){clearTimeout(slow);ready=true;$('msg').textContent=''}else if(items.length)ready=true;
-      const p=$('months').scrollLeft;render();$('months').scrollLeft=p;
+      render();
     },()=>{clearTimeout(slow);$('msg').textContent='انقطع الاتصال. حدّث الصفحة.'});
   }catch{clearTimeout(slow);$('msg').textContent='ما قدرنا نحمّل المحتوى. حدّث الصفحة.'}
 })();
