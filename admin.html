@@ -150,8 +150,20 @@ html:root .home.pic0 h1{font-size:clamp(92px,6vw,150px)}html:root .home p{font-s
 html:root #hb2{width:48%;object-position:50% 36%}
 }
 </style>
+<style>
+#sbr{display:none}
+html::-webkit-scrollbar{width:11px}html::-webkit-scrollbar-track{background:#070d15}
+html::-webkit-scrollbar-thumb{background:linear-gradient(#cdeaff,#5aa0d8 45%,#1f5587);border-radius:99px;border:2px solid #070d15}
+html::-webkit-scrollbar-thumb:hover{background:linear-gradient(#fff,#8fd0ff 45%,#2b6ea6);border-radius:99px;border:2px solid #070d15}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:#5aa0d8 #070d15}}
+@media(pointer:coarse){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+#sbr:not([hidden]){display:block;position:fixed;right:3px;top:calc(76px + env(safe-area-inset-top));bottom:calc(14px + env(safe-area-inset-bottom));width:5px;z-index:30;pointer-events:none;border-radius:9px;background:#8fd0ff1f}
+#sbr i{display:block;width:100%;border-radius:9px;background:linear-gradient(#cdeaff,#5aa0d8 50%,#1f5587);will-change:transform}}
+@media(pointer:coarse) and (max-width:699px){#sbr:not([hidden]){bottom:calc(76px + env(safe-area-inset-bottom))}}
+</style>
 </head>
 <body>
+<div id="sbr" aria-hidden="true"><i></i></div>
 <div id="sp" aria-hidden="true"><div class="so"><i></i><img src="icon.png" alt=""></div><b dir="ltr">lRayan77</b><span class="sl9"><u></u></span></div>
 <style>
 html{overflow-anchor:none;scroll-padding-top:72px}
@@ -526,6 +538,9 @@ async function air(){
 setInterval(air,60000);document.addEventListener('visibilitychange',air);
 // a moderator's name opens their channel: the saved link, or the name itself when it is a Twitch user name
 const chan=x=>web(x.link)||(/^@?\w{2,25}$/.test(x.title||'')?'https://www.twitch.tv/'+x.title.replace('@','').toLowerCase():'');
+{const b=document.getElementById('sbr'),i=b.firstChild;let q=0;
+const go=()=>{q=0;const H=document.documentElement.scrollHeight,h=innerHeight,t=b.clientHeight,l=Math.max(48,t*h/H);b.hidden=H<=h+4;i.style.height=l+'px';i.style.transform=`translateY(${Math.max(0,Math.min(1,scrollY/(H-h)))*(t-l)}px)`},ask=()=>{q||(q=requestAnimationFrame(go))};
+if(matchMedia('(pointer:coarse)').matches){addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);new ResizeObserver(ask).observe(document.body);ask()}}
 let op=0;
 function opened(f){
   if(op++)return;const e=$('sp'),bye=()=>{if(!e.isConnected||e.classList.contains('go9'))return;e.classList.add('go9');setTimeout(()=>e.remove(),750)};
