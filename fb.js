@@ -124,7 +124,7 @@ window.siteSend = async (title, note, blob, year) => {
     const free = n => doc('inbox/' + id + (n ? '_' + n : '')).get().then(s => !s.exists);
     let n = 0;
     try { while (n < 5 && !await free(n)) n++; } catch (e) { if (e.code !== 'invalid_argument') throw e; n = 0; }
-    if (n > 4) throw { code: 'unsupported_type', message: 'عندك 5 أعمال تنتظر الموافقة. انتظر لين يراجعها المدير وارفع بعدها.' };
+    if (n > 4) throw { code: 'unsupported_type', message: 'عندك 5 أعمال تنتظر الموافقة. انتظر لين تراجعها الإدارة وارفع بعدها.' };
     if (n) id += '_' + n;
   }
   await doc('inbox/' + id).set({ title, note, year, d: typeof blob === 'string' ? blob : await shrink(blob), at: Date.now() });
