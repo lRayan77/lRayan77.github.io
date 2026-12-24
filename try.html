@@ -161,10 +161,8 @@ html::-webkit-scrollbar-thumb:hover{background:linear-gradient(#fff,#8fd0ff 45%,
 @media(pointer:coarse) and (max-width:699px){#sbr:not([hidden]){bottom:calc(76px + env(safe-area-inset-bottom))}}
 </style>
 <style>
-#bgp{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(#060b1a99,#060b1a59 25%,#060b1a59 75%,#060b1a80),url(bg.webp) 80% 50%/cover no-repeat #070d1f}
-.hb::after{background:linear-gradient(0deg,#070d1f,transparent 32%),linear-gradient(270deg,#070d1fd9 25%,#070d1f00 75%)!important}
-[lang=en] .hb::after{background:linear-gradient(0deg,#070d1f,transparent 32%),linear-gradient(90deg,#070d1fd9 25%,#070d1f00 75%)!important}
-@media(max-width:699px){.hb::after{background:linear-gradient(0deg,#070d1f 6%,#070d1fb0 34%,transparent 62%)!important}}
+/* his transparent version: the same picture at 28% over the page colour */
+#bgp{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;background:url(bg.webp) 80% 50%/cover no-repeat;opacity:.28}
 </style>
 </head>
 <body>
