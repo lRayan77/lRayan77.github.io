@@ -161,9 +161,14 @@ html::-webkit-scrollbar-thumb:hover{background:linear-gradient(#fff,#8fd0ff 45%,
 #sbr i{display:block;width:100%;border-radius:9px;background:linear-gradient(#cdeaff,#5aa0d8 50%,#1f5587);will-change:transform}}
 @media(pointer:coarse) and (max-width:699px){#sbr:not([hidden]){bottom:calc(76px + env(safe-area-inset-bottom))}}
 </style>
+<style>
+/* his transparent version: the same picture at 28% over the page colour */
+#bgp{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;background:url(bg.webp) 80% 50%/cover no-repeat;opacity:.28}
+</style>
 </head>
 <body>
 <div id="sbr" aria-hidden="true"><i></i></div>
+<div id="bgp" aria-hidden="true"></div>
 <div id="sp" aria-hidden="true"><div class="so"><i></i><img src="icon.png" alt=""></div><b dir="ltr">lRayan77</b><span class="sl9"><u></u></span></div>
 <style>
 html{overflow-anchor:none;scroll-padding-top:72px}
