@@ -76,12 +76,12 @@ const sc={
  card(t,o,ex){const a=at(o);sky(o.k,t,1,1);x.fillStyle='#0000003d';x.fillRect(0,0,W,H);petals(t,o.c[1],12);
   const e=eo(t/.9),M=70,w=W-M*2,h=1500,y=ex?(H-h)/2:96,cy=y+h/2;x.save();x.translate(W/2,cy);x.scale(.9+.1*e,.9+.1*e);x.translate(-W/2,-cy);x.globalAlpha=e;
   const g=x.createConicGradient?x.createConicGradient(t*.5,W/2,cy):x.createLinearGradient(M,y,M+w,y+h);[o.c[0],o.c[1],'#ffffff',o.c[1],o.c[0],'#ffd6ec',o.c[1],'#cfeaff',o.c[0]].forEach((c,i)=>g.addColorStop(i/8,c));x.fillStyle=g;x.beginPath();x.roundRect(M-10,y-10,w+20,h+20,82);x.fill();
-  x.save();x.beginPath();x.roundRect(M,y,w,h,72);x.clip();const im=I[o.k];if(im){const u=low(o.k);x.drawImage(im,-80,y-150+u[1],1240*u[0],1920*u[0])}let q=x.createLinearGradient(0,y,0,y+h);q.addColorStop(0,o.c[2]+'22');q.addColorStop(.42,o.c[2]+'b0');q.addColorStop(1,o.c[2]+'f2');x.fillStyle=q;x.fillRect(M,y,w,h);glow(W/2,y+390,470,o.c[1]+'77');x.restore();
+  x.save();x.beginPath();x.roundRect(M,y,w,h,72);x.clip();const im=I[o.k];if(im){const u=low(o.k);x.drawImage(im,-80,y-150+u[1],1240*u[0],1920*u[0])}let q=x.createLinearGradient(0,y,0,y+h);q.addColorStop(0,o.c[2]+'22');q.addColorStop(.42,o.c[2]+'b0');q.addColorStop(1,o.c[2]+'f2');x.fillStyle=q;x.fillRect(M,y,w,h);glow(W/2,y+430,470,o.c[1]+'77');x.restore();
   tx('lRayan77',W-M-54,y+96,44,{al:'right'});tx('يناير 2027',M+54,y+96,42,{al:'left',w:700,c:o.c[0]});
-  face(o,W/2,y+410,220);tx(o.n,W/2,y+818,124,{max:w-110});
+  face(o,W/2,y+430,230);tx(o.n,W/2,y+855,124,{max:w-110});
   const row=(L,Y,z)=>L.forEach(([v,l],i)=>{const cw=(w-70)/L.length,X=W-M-35-cw*(i+.5);tx(v,X,Y,z,{max:cw-34});tx(l,X,Y+66,44,{w:700,c:o.c[0]})});
-  row([[nf(o.h),o.h>=3&&o.h<=10?'ساعات':'ساعة'],[nf(o.m),'رسالة'],[`${a.length}/${SD.length}`,'حضور']],y+1030,120);
-  const Y=y+1190,bh=h-46-1190;x.fillStyle='#ffffff1f';x.beginPath();x.roundRect(M+46,Y,w-92,bh,46);x.fill();tx('أكثر كلمة كتبتها',W/2,Y+72,40,{w:700,c:o.c[0]});tx(o.wd[0][0],W/2,Y+bh-68,108,{max:w-180});
+  row([[nf(o.h),o.h>=3&&o.h<=10?'ساعات':'ساعة'],[nf(o.m),'رسالة'],[`${a.length}/${SD.length}`,'حضور']],y+1085,120);
+  const bh=180,Y=y+h-62-bh,bw=520;x.fillStyle='#ffffff1f';x.beginPath();x.roundRect(W/2-bw/2,Y,bw,bh,44);x.fill();tx('أكثر كلمة كتبتها',W/2,Y+62,34,{w:700,c:o.c[0]});tx(o.wd[0][0],W/2,Y+bh-46,64,{max:bw-90});
   x.restore()}
 };
 const plan=o=>['hi','moon','time','chat',...(o.wd?.length?['word']:[]),'card'];
