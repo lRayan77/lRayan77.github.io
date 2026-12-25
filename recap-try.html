@@ -72,7 +72,7 @@ const sc={
  word(t,o){sky('s7',t);const [w,n]=o.wd[0];x.save();x.translate(W/2,H/2);x.rotate(-.12);x.font=`800 150px ${A}`;x.direction='rtl';x.textAlign='center';const q=x.measureText(w).width+70;x.lineWidth=4;for(let k=-7;k<=7;k++){const d=((t*(k%2?-46:46)+k*90)%q+q)%q;x.fillStyle=k%2?'#c4ee4824':'#f5ffcf16';for(let X=-900-q;X<900+q;X+=q)x.fillText(w,X+d,k*170+50)}x.restore();
   petals(t,'#d9ff7a',9);shade('#07160f',420,1640,'ee');up('أكثر كلمة كتبتها',W/2,700,56,t,.1,{c:'#d9f58a'});
   const e=cl((t-.45)/.38),z=3.2-2.2*eo(e);if(e>0){x.save();x.globalAlpha=e;x.translate(W/2,960);x.rotate(-.045);x.scale(z,z);tx(w,0,0,210,{max:760,c:'#d6ff4f'});x.restore()}
-  const f=eo((t-1)/1.2);up(`${nf(n*f)} ${n>=3&&n<=10?'مرات':'مرة'}`,W/2,1150,104,t,.95);const m=o.wd.slice(1).map(v=>v[0]);if(m.length)up('وبعدها '+m.join(' و'),W/2,1255,52,t,1.6,{c:'#e6f7b4',max:920});},
+  const f=eo((t-1)/1.2);up(`${nf(n*f)} ${n>=3&&n<=10?'مرات':'مرة'}`,W/2,1150,104,t,.95);},
  card(t,o,ex){const a=at(o);sky(o.k,t,1,1);x.fillStyle='#0000003d';x.fillRect(0,0,W,H);petals(t,o.c[1],12);
   const e=eo(t/.9),M=70,w=W-M*2,h=1500,y=ex?(H-h)/2:96,cy=y+h/2;x.save();x.translate(W/2,cy);x.scale(.9+.1*e,.9+.1*e);x.translate(-W/2,-cy);x.globalAlpha=e;
   const g=x.createConicGradient?x.createConicGradient(t*.5,W/2,cy):x.createLinearGradient(M,y,M+w,y+h);[o.c[0],o.c[1],'#ffffff',o.c[1],o.c[0],'#ffd6ec',o.c[1],'#cfeaff',o.c[0]].forEach((c,i)=>g.addColorStop(i/8,c));x.fillStyle=g;x.beginPath();x.roundRect(M-10,y-10,w+20,h+20,82);x.fill();
