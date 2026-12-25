@@ -162,10 +162,10 @@ html::-webkit-scrollbar-thumb:hover{background:linear-gradient(#fff,#8fd0ff 45%,
 </style>
 <style>
 #v-recap .ctl{display:none}
-.soon{position:relative;overflow:hidden;display:grid;justify-items:center;align-content:center;gap:10px;min-height:340px;padding:44px 22px;text-align:center;color:#fff;border-radius:26px;border:1px solid #8fc9ff55;background:linear-gradient(#06112abf,#06112a66 45%,#06112ad9),url(rc/s2.webp) 50% 30%/cover #0a1f4d}
-.soon b{font:800 clamp(38px,9vw,72px)/1.25 "Alexandria",Tahoma,sans-serif}
-.soon span{font:700 clamp(19px,4.6vw,26px)/1.3 "Alexandria",Tahoma,sans-serif;color:#0a1a33;background:#8fcbff;border-radius:99px;padding:8px 24px}
-.soon p{margin:8px 0 0;max-width:34ch;font-size:18px;line-height:1.7;color:#dcebfb;text-wrap:balance}
+.rsoon{position:relative;overflow:hidden;display:grid;justify-items:center;align-content:center;gap:10px;min-height:340px;padding:44px 22px;text-align:center;color:#fff;border-radius:26px;border:1px solid #8fc9ff55;background:linear-gradient(#06112abf,#06112a66 45%,#06112ad9),url(rc/s2.webp) 50% 30%/cover #0a1f4d}
+.rsoon b{font:800 clamp(38px,9vw,72px)/1.25 "Alexandria",Tahoma,sans-serif}
+.rsoon span{font:700 clamp(19px,4.6vw,26px)/1.3 "Alexandria",Tahoma,sans-serif;color:#0a1a33;background:#8fcbff;border-radius:99px;padding:8px 24px}
+.rsoon p{margin:8px 0 0;max-width:34ch;font-size:18px;line-height:1.7;color:#dcebfb;text-wrap:balance}
 </style>
 <style>
 /* his transparent version: the same picture at 28% over the page colour */
@@ -605,7 +605,7 @@ const okM=k=>k.startsWith(Y0+'-')?k>=START:years().includes(+k.slice(0,4));
 function recap(){
   extra();const open=ropen(),dc=web(about?.dc);
   if(!ryr)ryr=Math.max(Y0,now.getFullYear());
-  if(!$('rl').firstChild)$('rl').innerHTML='<div class="soon"><b>قريبًا يبدأ</b><span>يناير 2027</span><p>كل شهر يطلع لك ريكابك مع البث: ساعاتك ورسايلك وحضورك وأكثر كلمة كتبتها.</p></div>';
+  if(!$('rl').firstChild)$('rl').innerHTML='<div class="rsoon"><b>قريبًا يبدأ</b><span>يناير 2027</span><p>كل شهر يطلع لك ريكابك مع البث: ساعاتك ورسايلك وحضورك وأكثر كلمة كتبتها.</p></div>';
 }
 // recaps sent by followers, shown only to the team until accepted
 const jpg=d=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||'')?d:'';
