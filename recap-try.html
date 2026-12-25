@@ -12,9 +12,8 @@ canvas{width:100%;height:100%;display:block}
 .nv{position:absolute;inset:40px auto 0;width:50%;background:none;border:0;padding:0;border-radius:0;min-height:0;-webkit-tap-highlight-color:transparent}
 #nx{left:0;width:36%}#pv{right:0;width:32%}#ps{left:36%;width:32%}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#pi{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#0b0820a6;border:1px solid #ffffff59;pointer-events:none;transition:bottom .28s,width .28s,height .28s}
-#stg.off #pi{bottom:calc(50% - 46px);width:92px;height:92px;background:#0b0820cc}#stg.off #pi .ic{width:40px;height:40px}
-#pi .pl,#stg.off #pi .pa{display:none}#stg.off #pi .pl{display:block}
+#pi{position:absolute;left:50%;bottom:calc(50% - 46px);transform:translateX(-50%) scale(.6);opacity:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:#0b0820a6;border:1px solid #ffffff59;pointer-events:none;transition:transform .2s,opacity .2s}
+#stg.off #pi{transform:translateX(-50%);opacity:1;background:#0b0820cc}#pi .ic{width:42px;height:42px}
 .end #ps,.end #pi{display:none}
 #ac{position:absolute;inset:auto 0 0;padding:0 16px 20px;display:none;gap:10px;justify-content:center;direction:rtl}.end #ac{display:flex}
 #ac button,#sh button{display:flex;align-items:center;justify-content:center;gap:10px}
@@ -28,7 +27,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}.nv:focus-visi
 </style></head><body>
 <p class="no">تجربة: الأسماء والأرقام مو حقيقية</p>
 <div id="stg"><canvas id="c" role="img"></canvas><div id="br" aria-hidden="true"></div><button class="nv" id="pv" type="button" aria-label="اللي قبل"></button><button class="nv" id="nx" type="button" aria-label="اللي بعد"></button><button class="nv" id="ps" type="button" aria-label="إيقاف"></button>
-<span id="pi" aria-hidden="true"><svg class="ic pa" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14" stroke-width="3.400"/></svg><svg class="ic pl" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span>
+<span id="pi" aria-hidden="true"><svg class="ic pa" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14" stroke-width="3.400"/></svg></span>
 <div id="ac"><button id="go" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12v7.500h14V12"/></svg>شير</button><button id="ag" type="button" aria-label="أعد من الأول"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5"/></svg></button></div>
 <div id="sh" role="dialog" aria-label="شير الريكاب"><div><button class="x0" id="xs" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.700 3h3.300l-7.200 8.200L22.300 21h-6.600l-5.200-6.300L4.600 21H1.300l7.700-8.800L.9 3h6.800l4.700 5.700zM16.500 19.100h1.800L6.900 4.800H5z"/></svg>شير في X</button><button id="sv" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.500V15M7.500 10.500L12 15l4.500-4.500M5 16v4h14v-4"/></svg>احفظ الصورة</button><button id="cx" type="button">إغلاق</button><p id="st" role="status" class="no"></p></div></div></div>
 <div class="rw" id="pk" role="group" aria-label="أمثلة"><button type="button" aria-pressed="true">متفاعل</button><button type="button" aria-pressed="false">متوسط</button><button type="button" aria-pressed="false">حضور هادي</button></div>
@@ -71,18 +70,18 @@ const sc={
   for(let i=0;i<20;i++){const v=150+rnd(i)*150,Y=H+120-((t*v+rnd(i+4)*2300)%2300),X=120+rnd(i+17)*840+Math.sin(t*1.2+i)*26,s=.7+rnd(i+8)*.75,m=w[i%w.length];x.save();x.translate(X,Y);x.scale(s,s);x.rotate((rnd(i+2)-.5)*.24);x.font=`800 46px ${A}`;const q=x.measureText(m).width+64;x.globalAlpha=(.4+.4*rnd(i+6))*(.12+.88*cl((Math.abs(Y-985)-330)/160));x.fillStyle=['#ffffff','#ffd0e2','#ff7fb0'][i%3];x.beginPath();x.roundRect(-q/2,-46,q,92,40);x.moveTo(q/2-60,40);x.lineTo(q/2-22,78);x.lineTo(q/2-18,30);x.fill();tx(m,0,17,46,{c:'#5c1158'});x.restore()}
   shade('#3a0838',480,1480,'e6');const e=eo((t-.2)/1.7);up(nf(o.m*e),W/2,985,400,t,.1,{max:960});up(o.m>=3&&o.m<=10?'رسايل':'رسالة',W/2,1140,120,t,.5);const r=Math.round(o.m/at(o).length);up(`${nf(r)} ${r>=3&&r<=10?'رسايل':'رسالة'} تقريبًا كل بث`,W/2,1255,58,t,1.1,{c:'#ffd0e2',max:940});},
  word(t,o){sky('s7',t);const [w,n]=o.wd[0];x.save();x.translate(W/2,H/2);x.rotate(-.12);x.font=`800 150px ${A}`;x.direction='rtl';x.textAlign='center';const q=x.measureText(w).width+70;x.lineWidth=4;for(let k=-7;k<=7;k++){const d=((t*(k%2?-46:46)+k*90)%q+q)%q;x.fillStyle=k%2?'#c4ee4824':'#f5ffcf16';for(let X=-900-q;X<900+q;X+=q)x.fillText(w,X+d,k*170+50)}x.restore();
-  petals(t,'#d9ff7a',9);shade('#07160f',420,1640,'ee');up('أكثر كلمة كتبتها',W/2,575,68,t,.1,{c:'#d9f58a'});
-  const e=cl((t-.45)/.38),z=3.2-2.2*eo(e);if(e>0){x.save();x.globalAlpha=e;x.translate(W/2,960);x.rotate(-.045);x.scale(z,z);tx(w,0,0,330,{max:930,c:'#d6ff4f'});x.restore()}
-  const f=eo((t-1)/1.2);up(`${nf(n*f)} ${n>=3&&n<=10?'مرات':'مرة'}`,W/2,1210,130,t,.95);const m=o.wd.slice(1).map(v=>v[0]);if(m.length)up('وبعدها '+m.join(' و'),W/2,1335,58,t,1.6,{c:'#e6f7b4',max:920});},
+  petals(t,'#d9ff7a',9);shade('#07160f',420,1640,'ee');up('أكثر كلمة كتبتها',W/2,700,56,t,.1,{c:'#d9f58a'});
+  const e=cl((t-.45)/.38),z=3.2-2.2*eo(e);if(e>0){x.save();x.globalAlpha=e;x.translate(W/2,960);x.rotate(-.045);x.scale(z,z);tx(w,0,0,210,{max:760,c:'#d6ff4f'});x.restore()}
+  const f=eo((t-1)/1.2);up(`${nf(n*f)} ${n>=3&&n<=10?'مرات':'مرة'}`,W/2,1150,104,t,.95);const m=o.wd.slice(1).map(v=>v[0]);if(m.length)up('وبعدها '+m.join(' و'),W/2,1255,52,t,1.6,{c:'#e6f7b4',max:920});},
  card(t,o,ex){const a=at(o);sky(o.k,t,1,1);x.fillStyle='#0000003d';x.fillRect(0,0,W,H);petals(t,o.c[1],12);
   const e=eo(t/.9),M=70,w=W-M*2,h=1500,y=ex?(H-h)/2:96,cy=y+h/2;x.save();x.translate(W/2,cy);x.scale(.9+.1*e,.9+.1*e);x.translate(-W/2,-cy);x.globalAlpha=e;
   const g=x.createConicGradient?x.createConicGradient(t*.5,W/2,cy):x.createLinearGradient(M,y,M+w,y+h);[o.c[0],o.c[1],'#ffffff',o.c[1],o.c[0],'#ffd6ec',o.c[1],'#cfeaff',o.c[0]].forEach((c,i)=>g.addColorStop(i/8,c));x.fillStyle=g;x.beginPath();x.roundRect(M-10,y-10,w+20,h+20,82);x.fill();
   x.save();x.beginPath();x.roundRect(M,y,w,h,72);x.clip();const im=I[o.k];if(im){const u=low(o.k);x.drawImage(im,-80,y-150+u[1],1240*u[0],1920*u[0])}let q=x.createLinearGradient(0,y,0,y+h);q.addColorStop(0,o.c[2]+'22');q.addColorStop(.42,o.c[2]+'b0');q.addColorStop(1,o.c[2]+'f2');x.fillStyle=q;x.fillRect(M,y,w,h);glow(W/2,y+390,470,o.c[1]+'77');x.restore();
   tx('lRayan77',W-M-54,y+96,44,{al:'right'});tx('يناير 2027',M+54,y+96,42,{al:'left',w:700,c:o.c[0]});
-  face(o,W/2,y+390,208);tx(o.n,W/2,y+776,124,{max:w-110});
+  face(o,W/2,y+410,220);tx(o.n,W/2,y+818,124,{max:w-110});
   const row=(L,Y,z)=>L.forEach(([v,l],i)=>{const cw=(w-70)/L.length,X=W-M-35-cw*(i+.5);tx(v,X,Y,z,{max:cw-34});tx(l,X,Y+66,44,{w:700,c:o.c[0]})});
-  row([[nf(o.h),o.h>=3&&o.h<=10?'ساعات':'ساعة'],[nf(o.m),'رسالة'],[`${a.length}/${SD.length}`,'حضور']],y+965,120);
-  const Y=y+1100,bh=h-46-1100;x.fillStyle='#ffffff1f';x.beginPath();x.roundRect(M+46,Y,w-92,bh,46);x.fill();tx('أكثر كلمة كتبتها',W/2,Y+80,48,{w:700,c:o.c[0]});tx(o.wd[0][0],W/2,Y+bh-92,172,{max:w-180});
+  row([[nf(o.h),o.h>=3&&o.h<=10?'ساعات':'ساعة'],[nf(o.m),'رسالة'],[`${a.length}/${SD.length}`,'حضور']],y+1030,120);
+  const Y=y+1190,bh=h-46-1190;x.fillStyle='#ffffff1f';x.beginPath();x.roundRect(M+46,Y,w-92,bh,46);x.fill();tx('أكثر كلمة كتبتها',W/2,Y+72,40,{w:700,c:o.c[0]});tx(o.wd[0][0],W/2,Y+bh-68,108,{max:w-180});
   x.restore()}
 };
 const plan=o=>['hi','moon','time','chat',...(o.wd?.length?['word']:[]),'card'];
