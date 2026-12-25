@@ -103,7 +103,7 @@ let F9=null;const say=m=>$('st').textContent=m,phone=()=>matchMedia('(pointer:co
 $('go').onclick=()=>{say('');F9=null;$('sh').classList.add('on');const c=document.createElement('canvas');c.width=W;c.height=H;render(c.getContext('2d'),W,'card',30,S[who],1);c.toBlob(b=>{F9=new File([b],`recap-${S[who].n}.png`,{type:'image/png'})},'image/png')};
 const shut=()=>$('sh').classList.remove('on');$('cx').onclick=shut;$('sh').onclick=e=>{if(e.target===$('sh'))shut()};
 const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(F9);a.download=F9.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
-const TX='ريكابي لشهر يناير مع lRayan77';
+const TX='ريكابي لشهر يناير مع lRayan77\nhttps://twitch.tv/lRayan77';
 $('sv').onclick=async()=>{if(!F9)return say('لحظة، الصورة تجهز');if(phone())try{await navigator.share({files:[F9]});return}catch(e){if(e.name==='AbortError')return}down();say('نزلت الصورة ✓')};
 $('xs').onclick=async()=>{if(!F9)return say('لحظة، الصورة تجهز');if(phone())try{await navigator.share({files:[F9],text:TX});return}catch(e){if(e.name==='AbortError')return}
   let ok=0;try{await navigator.clipboard.write([new ClipboardItem({'image/png':F9})]);ok=1}catch{down()}window.open('https://x.com/intent/post?text='+encodeURIComponent(TX),'_blank','noopener');say(ok?'انتسخت الصورة، الصقها بالتغريدة (Ctrl+V)':'نزلت الصورة، أرفقها بالتغريدة')};
