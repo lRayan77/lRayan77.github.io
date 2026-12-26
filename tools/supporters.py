@@ -1,13 +1,13 @@
 """Collects the month's supporters: bits and gift subs from Twitch, donations from Streamlabs.
 The keys come from the repository secrets. The sign-in tokens are kept encrypted with the Twitch secret."""
-import json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 OUT = Path(sys.argv[1]); PUB = OUT / 'supporters.json'; ENC = OUT / 'state.enc'
 CHANNEL = 'lrayan77'; BACK = 'https://lrayan77.github.io/connect.html'; FIRST = '2026-12'
 E = lambda k: (os.environ.get(k) or '').strip()
-TW = os.environ.get('TW_BASE', 'https://api.twitch.tv/helix/'); TWA = os.environ.get('TWA_BASE', 'https://id.twitch.tv/oauth2/token'); SL = os.environ.get('SL_BASE', 'https://streamlabs.com/api/v2.0/')
+TW = os.environ.get('TW_BASE', 'https://api.twitch.tv/helix/'); TWA = os.environ.get('TWA_BASE', 'https://id.twitch.tv/oauth2/token'); TOP = os.environ.get('TOP_URL', 'https://firestore.googleapis.com/v1/projects/lrayan77/databases/(default)/documents/top'); SL = os.environ.get('SL_BASE', 'https://streamlabs.com/api/v2.0/')
 now = datetime.now(timezone(timedelta(hours=3)))
 month = lambda d: f'{d.year}-{d.month:02d}'
 problems = []
@@ -33,6 +33,22 @@ def save():
     if json.dumps(state, sort_keys=True) != before: ENC.write_bytes(ssl(['-salt'], json.dumps(state).encode()))
     PUB.write_text(json.dumps(pub, ensure_ascii=False, separators=(',', ':'), sort_keys=True))
 put = lambda mn, k, rows: M.setdefault(mn, {}).__setitem__(k, sorted(rows, key=lambda x: (-x['v'], x['n'].lower()))[:50])
+
+def chat(get):
+    """Pictures for the chat top. The bot reads the chat without signing in, so it has names only."""
+    docs = call(TOP).get('documents', []); P = pub.setdefault('p', {}); by = {}
+    for d in sorted(docs, key=lambda d: d['name'])[-2:]:
+        for x in d['fields'].get('list', {}).get('arrayValue', {}).get('values', []):
+            f = x['mapValue']['fields']; n, l = (str(f.get(k, {}).get('stringValue') or '').lower() for k in 'nl')
+            if not l and re.fullmatch(r'[a-z0-9_]{2,25}', n): l = n
+            if not l and n:  # an Arabic display name: Twitch search, taken only when the name is exactly the same and alone
+                hit = [c['broadcaster_login'] for c in get('search/channels', {'query': n, 'first': 50})['data'] if c['display_name'].lower() == n]
+                l = hit[0] if len(hit) == 1 else ''
+            if l: by.setdefault(l, set()).update({l, n})
+    if by:
+        for x in get('users', {'login': sorted(by)[:100]})['data']:
+            for q in by.get(x['login'], ()): P[q] = x['profile_image_url'].replace('-300x300', '-150x150')
+    print('Chat pictures:', sum(any(q in P for q in v) for v in by.values()), 'of', len(by))
 
 def twitch():
     ident = {'client_id': E('TWITCH_ID'), 'client_secret': E('TWITCH_SECRET')}
@@ -72,6 +88,8 @@ def twitch():
         pics = {x['login']: x['profile_image_url'].replace('-300x300', '-150x150') for x in get('users', {'login': L})['data']}
         for x in top:
             if x['l'] in pics: x['u'] = pics[x['l']]
+    try: chat(get)
+    except Exception as e: problems.append(f'chat pictures: {type(e).__name__} {e}')
     print('Twitch: ok', len(M.get(mn, {}).get('b', [])), 'bits,', len(subs), 'gifts running')
 
 def streamlabs():

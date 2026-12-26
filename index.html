@@ -592,7 +592,8 @@ function rest(){
 }
 // a picture is a small image carried inside the data; without one, the first letter stands in
 const pf=i=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,30000}$/.test(i||'')?i:'';
-const pu=o=>HOST&&/^https:\/\/static-cdn\.jtvnw\.net\/[\w./%-]+$/.test(o.u||'')?o.u:pf(o.i);
+const pu=o=>HOST&&/^https:\/\/static-cdn\.jtvnw\.net\/[\w./%-]+$/.test(o.u||'')?o.u:pf(o.i)||tpic(o);
+const tpic=o=>{const k=[o.l,o.n].map(v=>String(v||'').toLowerCase()),u=k.map(v=>window.CP?.[v]).find(v=>/^https:\/\/static-cdn\.jtvnw\.net\/[\w./%-]+$/.test(v||'')),m=u?null:mods.find(q=>k.includes(String(q.title).toLowerCase()));return u||(okId(m?.img)?src(m.img):'')};
 const face=o=>pu(o)?`<img class="av" src="${pu(o)}" alt="">`:`<i class="av" aria-hidden="true">${esc([...String(o.n||'?')][0].toUpperCase())}</i>`;
 // years: 2026 up to next year or today, and any that hold something
 const years=()=>{
@@ -626,7 +627,7 @@ const west=t=>String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
 // one alert a line: amount, then an optional name, then an optional link
 const alerts=(k,t)=>String(t||'').split('\n').flatMap(l=>/^[()\s]*[\d٠-٩.,$€]+(\s*-\s*[\d٠-٩.,$€]+)+[()\s]*$/.test(l)?l.replace(/[()]/g,'').split('-'):[l]).map(l=>{let v=l.trim();if(!v)return null;const hot=/^\*/.test(v);v=v.replace(/^\*\s*/,'');let u='';v=v.replace(/https?:\/\/\S+/i,x=>{u=web(x)?x:'';return ''}).trim();const m=/^([$€]?\s*[\d٠-٩][\d٠-٩.,]*\s*(?:\$|€|USD|SAR|ريال|دولار|bits?|subs?|بتس|بت|سبز|سب|قيفت)?)(?=\s|$|[-،|:])\s*[-،|:]*\s*(.*)$/i.exec(v);if(!m)return{a:'',v:0,n:v,u,hot};let a=m[1].trim();if(k==='d'&&/^[\d٠-٩.,]+$/.test(a))a+='$';if(k!=='d')a=(/[\d٠-٩][\d٠-٩.,]*/.exec(a)||[a])[0];return{a,v:parseFloat(west(a).replace(/[^\d.]/g,''))||0,n:m[2].trim(),u,hot}}).filter(Boolean).sort((p,q)=>p.v-q.v);
 // numbers brought from Twitch by the hourly job, when it is set up
-let sup0=null;if(HOST)fetch('https://raw.githubusercontent.com/lRayan77/lrayan77.github.io/data/supporters.json').then(q=>q.ok?q.json():null).then(v=>{if(v&&typeof v==='object'){sup0=v;extra()}}).catch(()=>{});
+let sup0=null;if(HOST)fetch('https://raw.githubusercontent.com/lRayan77/lrayan77.github.io/data/supporters.json').then(q=>q.ok?q.json():null).then(v=>{if(v&&typeof v==='object'){sup0=v;window.CP=v.p&&typeof v.p==='object'?v.p:null;extra();if(tok)topbox()}}).catch(()=>{});
 const kindOf=t=>/بتس|bits?/i.test(t)?'b':/قيفت|سب|gift|subs?/i.test(t)?'g':'d';
 let dk='',dc0='';
 function donors(D,im){

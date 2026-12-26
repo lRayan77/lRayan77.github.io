@@ -93,7 +93,7 @@ th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);whi
 </main>
 </div>
 <script>window.SITE_ADMIN=true</script>
-<script src="fb.js?v=d6cb6ae6"></script>
+<script src="fb.js?v=53bf893e"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -436,7 +436,7 @@ async function sync(){
       const safe=Date.now()-t0>3e5;
       for(const k of Object.keys(D.months).sort().slice(-2)){
         const L=board(k).filter(x=>x.m);if(!L.length)continue;
-        const v={people:L.length,msgs:L.reduce((a,x)=>a+x.m,0),list:L.slice(0,10).map(x=>({n:x.n,a:x.a,m:x.m,d:(x.d||[]).length,u:av[x.id]?.u||''}))},j=JSON.stringify(v);
+        const v={people:L.length,msgs:L.reduce((a,x)=>a+x.m,0),list:L.slice(0,10).map(x=>({n:x.n,l:x.id,a:x.a,m:x.m,d:(x.d||[]).length,u:av[x.id]?.u||''}))},j=JSON.stringify(v);
         if(last[k]!==j){await db.doc('top/'+k).set({...v,at:Date.now()});last[k]=j}
         if(safe){
           let M=D.months[k],f=JSON.stringify(M);
