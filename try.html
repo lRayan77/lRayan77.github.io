@@ -177,6 +177,7 @@ html::-webkit-scrollbar-thumb:hover{background:linear-gradient(#fff,#8fd0ff 45%,
 #hb3{position:absolute;left:0;top:0;width:80%;height:100%;object-fit:cover;object-position:50% 22%;-webkit-mask:linear-gradient(90deg,#000 66%,transparent);mask:linear-gradient(90deg,#000 66%,transparent)}
 #hb3::-webkit-media-controls{display:none!important}
 @media(min-width:700px){[lang=en] #hb3{left:auto;right:0;-webkit-mask:linear-gradient(270deg,#000 66%,transparent);mask:linear-gradient(270deg,#000 66%,transparent)}}
+@media(max-width:500px){#hb3{object-position:49% 0!important}}
 @media(max-width:699px){#hb3{width:100%;height:90%;object-position:47% 0;-webkit-mask:linear-gradient(180deg,#000 62%,transparent);mask:linear-gradient(180deg,#000 62%,transparent)}}
 </style>
 </head>
@@ -216,7 +217,7 @@ html{overflow-anchor:none;scroll-padding-top:72px}
 <div id="livebar" hidden><div class="w"><i class="dot"></i><b>البث شغال الحين</b><span id="lt"></span><a id="lb" target="_blank" rel="noopener">ادخل البث</a></div></div>
 <div class="w"><p id="msg" role="status">جاري التحميل…</p></div>
 <div id="v-about">
-<div class="hero home"><div class="hb" aria-hidden="true"><img id="hb1" alt="" hidden><img id="hb2" alt="" hidden><video id="hb3" muted playsinline loop preload="auto" poster="hero.webp" disablepictureinpicture disableremoteplayback><source src="hero.mp4" type="video/mp4"></video></div><div class="w"><div><h1 id="an">حياكم الله</h1><p id="hn"></p><p id="ap"></p><div class="btns"><a class="go" id="al" target="_blank" rel="noopener" hidden>شاهد البث</a><button id="lv" hidden></button><button id="ae" hidden>عدّل التعريف</button></div></div>
+<div class="hero home"><div class="hb" aria-hidden="true"><img id="hb1" alt="" hidden><img id="hb2" alt="" hidden><video id="hb3" muted playsinline loop preload="auto" poster="hero2.webp" disablepictureinpicture disableremoteplayback><source src="hero2-m.mp4" type="video/mp4" media="(max-width:500px)"><source src="hero2.mp4" type="video/mp4"></video></div><div class="w"><div><h1 id="an">حياكم الله</h1><p id="hn"></p><p id="ap"></p><div class="btns"><a class="go" id="al" target="_blank" rel="noopener" hidden>شاهد البث</a><button id="lv" hidden></button><button id="ae" hidden>عدّل التعريف</button></div></div>
 <div class="frame" id="af"></div></div></div>
 <div class="mq" id="mq" aria-hidden="true" dir="ltr" hidden></div>
 <main class="w"><div id="ai"></div><div class="row" id="adm" style="margin-top:28px" hidden><button id="bk">احفظ نسخة كاملة</button><button id="rs2" hidden>استرجع نسخة</button><input id="rf" type="file" accept=".json,application/json" hidden><a id="bl" href="bot.html" hidden>صفحة البوت</a><a id="vw" href="./" hidden>شوفه مثل الناس</a><button id="lgb" hidden></button><span id="lm" role="status"></span></div></main></div>
@@ -1047,7 +1048,7 @@ if('IntersectionObserver'in window){const io=new IntersectionObserver(L=>L.forEa
 })();
 </script>
 <script>
-(()=>{const v=document.getElementById('hb3');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;v.muted=true;let on=true;
+(()=>{const v=document.getElementById('hb3');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;v.muted=true;let on=true;if(matchMedia('(max-width:500px)').matches)v.poster='hero2-m.webp';
 const go=()=>{if(on&&!document.hidden)v.play().catch(()=>{});else v.pause()};
 // plays only while it is on the screen; a phone that refuses to start by itself starts at the first touch
 new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;go()}).observe(v);document.addEventListener('visibilitychange',go);addEventListener('touchend',()=>{if(v.paused)go()},{passive:true});go()})();
