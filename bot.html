@@ -136,10 +136,16 @@ function tick(){
 }
 setInterval(tick,15000);
 const seen=()=>{const L=[...here].filter(l=>!skip(l)),q=L.filter(l=>!wrote.has(l)).length;$('now').textContent=L.length?`بالشات الحين ${L.length}، منهم ${q} ما كتبوا`:''};
-function hit(login,name,t){
+// Twitch gives everyone a number that stays when the username changes, so a renamed person keeps the counts
+function same(login,uid,t){
+  const M=D.months[day(t).slice(0,7)];if(!uid||!M||M[login]?.i===uid)return;
+  for(const [l,o] of Object.entries(M))if(l!==login&&o.i===uid){const n=M[login]??={n:o.n,m:0,a:0,w:0,d:[],l:0};n.m+=o.m;n.a+=o.a;n.w=(n.w||0)+(o.w||0);n.d=[...new Set([...o.d,...n.d])].sort();n.l=Math.max(n.l,o.l);delete M[l]}
+}
+function hit(login,name,t,uid){
+  same(login,uid,t);
   const dd=day(t),u=rec(login,name,t);here.add(login);wrote.add(login);
   const min=Math.floor(t/6e4);
-  u.n=name;u.m++;if(Math.floor(u.l/6e4)!==min)u.a++;if(!u.d.includes(dd))u.d.push(dd);u.l=t;
+  u.n=name;if(uid)u.i=uid;u.m++;if(Math.floor(u.l/6e4)!==min)u.a++;if(!u.d.includes(dd))u.d.push(dd);u.l=t;
   dirty=true;clearTimeout(saveT);saveT=setTimeout(save,1500);
   if(!drawT)drawT=setTimeout(()=>{drawT=0;draw()},700);
 }
@@ -154,7 +160,7 @@ function line(s){
   if(j=/^:([^!\s]+)!\S+ (JOIN|PART) #/.exec(s)){here[j[2]==='JOIN'?'add':'delete'](j[1].toLowerCase());seen();return}
   const m=/^:([^!\s]+)!\S+ PRIVMSG #\S+ :/.exec(s);if(!m)return;
   const login=m[1].toLowerCase(),text=s.slice(m[0].length);talk(login,tags,text);if(skip(login))return;
-  setTimeout(seen);hit(login,(tags['display-name']||login).replace(/\\s/g,' '),Number(tags['tmi-sent-ts'])||Date.now());
+  setTimeout(seen);hit(login,(tags['display-name']||login).replace(/\\s/g,' '),Number(tags['tmi-sent-ts'])||Date.now(),/^\d+$/.test(tags['user-id']||'')?tags['user-id']:'');
 }
 function join(c){
   save();clearTimeout(re);here.clear();last=Date.now();seen();if(c!==ch)wrote.clear();if(ws){ws.onclose=null;ws.close()}
@@ -410,7 +416,8 @@ $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObject
 $('im').onclick=()=>$('fi').click();
 function merge(months){
     for(const [k,M] of Object.entries(months))if(/^\d{4}-\d\d$/.test(k))for(const [id,u] of Object.entries(M)){
-      const T=D.months[k]??={},n={n:String(u.n||id),m:+u.m||0,a:+u.a||0,w:+u.w||0,d:Array.isArray(u.d)?u.d.map(String):[],l:+u.l||0};
+      const T=D.months[k]??={},n={n:String(u.n||id),m:+u.m||0,a:+u.a||0,w:+u.w||0,d:Array.isArray(u.d)?u.d.map(String):[],l:+u.l||0};if(/^\d+$/.test(u.i||''))n.i=String(u.i);
+      if(n.i&&Object.entries(T).some(([l,o])=>l!==id&&o.i===n.i&&o.m>=n.m))continue; // the old username of someone already moved
       if(!T[id]||n.m>T[id].m||n.m===T[id].m&&n.w>(T[id].w||0))T[id]=n}
 }
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;
