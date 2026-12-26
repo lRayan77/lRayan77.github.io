@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>دخول بتويتش</title><link rel="icon" href="favicon.png">
+<style>body{margin:0;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;background:#0a1018;color:#eef5fb;font:18px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;text-align:center;padding:20px}a{color:#0a1a33;background:#8fcbff;font-weight:700;border-radius:99px;padding:12px 28px;text-decoration:none}[hidden]{display:none}</style></head><body><p id="m">لحظة، ندخلك…</p><a id="b" href="./" hidden>ارجع للموقع</a>
+<script>
+// Twitch sends the visitor back here with a signed card saying who they are. It gives no access to their account.
+(()=>{const $=i=>document.getElementById(i),q=new URLSearchParams(location.hash.slice(1)||location.search);history.replaceState(null,'',location.pathname);
+let st={};try{st=JSON.parse(localStorage.getItem('tw_st')||'{}');localStorage.removeItem('tw_st')}catch{}
+const to=/^[a-z-]*(?:\.html)?(?:\?me)?(?:#[\w-]*)?$/.test(st.to||'')?st.to||'./':'./';$('b').href=to;
+const bad=t=>{$('m').textContent=t;$('b').hidden=false};
+if(q.get('error'))return bad(q.get('error')==='access_denied'?'ما كملت الدخول. تقدر تجرب متى ما تبي.':'ما ضبط الدخول من تويتش، جرّب مرة ثانية.');
+const j=q.get('id_token')||'';if(!st.s||q.get('state')!==st.s||!j)return bad('ما ضبط الدخول، جرّب مرة ثانية من الموقع.');
+try{const c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0))));
+if(c.nonce!==st.n||!/^\d+$/.test(c.sub)||![].concat(c.aud).includes(st.c))throw 0;
+localStorage.setItem('tw_me',JSON.stringify({i:c.sub,n:String(c.preferred_username||'').slice(0,40),p:/^https:\/\/static-cdn\.jtvnw\.net\/[\w./%-]+$/.test(c.picture||'')?c.picture:'',j,u:st.n,at:Date.now()}));location.replace(to)}catch{bad('ما ضبط الدخول، جرّب مرة ثانية.')}})();
+</script></body></html>

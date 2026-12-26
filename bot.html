@@ -139,13 +139,25 @@ const seen=()=>{const L=[...here].filter(l=>!skip(l)),q=L.filter(l=>!wrote.has(l
 // Twitch gives everyone a number that stays when the username changes, so a renamed person keeps the counts
 function same(login,uid,t){
   const M=D.months[day(t).slice(0,7)];if(!uid||!M||M[login]?.i===uid)return;
-  for(const [l,o] of Object.entries(M))if(l!==login&&o.i===uid){const n=M[login]??={n:o.n,m:0,a:0,w:0,d:[],l:0};n.m+=o.m;n.a+=o.a;n.w=(n.w||0)+(o.w||0);n.d=[...new Set([...o.d,...n.d])].sort();n.l=Math.max(n.l,o.l);delete M[l]}
+  for(const [l,o] of Object.entries(M))if(l!==login&&o.i===uid){const n=M[login]??={n:o.n,m:0,a:0,w:0,d:[],l:0};n.m+=o.m;n.a+=o.a;n.w=(n.w||0)+(o.w||0);n.d=[...new Set([...o.d,...n.d])].sort();n.l=Math.max(n.l,o.l);n.wd??={};for(const[w,c]of Object.entries(o.wd||{}))n.wd[w]=(n.wd[w]||0)+c;delete M[l]}
 }
-function hit(login,name,t,uid){
+// which word each one writes most: only the count of single words is kept, never a message
+const STOP=new Set('من في على الى الي اللي عن مع هذا هذي هذه ذا ذي ذلك هو هي هم انا انت انتي انتم احنا نحن كان كانت يكون ما مو مب مش لا لو اذا ان انه انها بس لكن او ثم قد كل بعد قبل عشان علشان كيف وش ايش ليش ليه وين متى مين هل يا الا غير عند عندي عندك له لها لي لك فيه فيها فيك منه منها به بها عليه عليها عليك يعني شي شيء هنا هناك الحين اي ايه ايوه طيب والله الله ترى حتى كذا زي مثل واحد وهو وهي واللي the and you for are not that this with was have but what your just its'.split(' ')),BADW=/^(?:ال|يا|و|ب|ل)?(?:كس(?:م|ك|ه|ي|ختك|امك|مك)?|زب(?:ي|ك|ه)?|قحب\S*|شرموط\S*|شراميط|منيوك\S*|م?نيك\S*|انيك\S*|خول|خولات|عرص|طيز\S*|كلب|كلاب|حمار|حيوان)$|fuck|shit|bitch|nigg|porn|^sex/i;
+function words(u,text,tags){
+  let c=[...text];for(const g of String(tags.emotes||'').split('/'))for(const p of (g.split(':')[1]||'').split(',')){const[a,b]=p.split('-').map(Number);if(b>=a)for(let i=a;i<=b;i++)c[i]=' '}
+  const T=c.join('');if(T.trim()[0]==='!')return;const W=u.wd??={};
+  for(let w of new Set(T.toLowerCase().replace(/https?:\S+|\S+\.(?:com|net|tv|gg|sa)\S*|@\S+/g,' ').replace(/[\u064b-\u0652\u0640]/g,'').split(/[^a-z\u0621-\u064a]+/))){
+    if(/^ه{3,}$/.test(w))w='ههههه';else w=w.replace(/(.)\1{2,}/g,'$1');
+    if(w.length<(/[a-z]/.test(w)?2:3)||w.length>18||STOP.has(w.replace(/[أإآ]/g,'ا'))||BADW.test(w))continue;
+    if(!Object.hasOwn(W,w)&&Object.keys(W).length>=80){const k=Object.keys(W).find(k=>W[k]===1);if(!k)continue;delete W[k]}
+    W[w]=(W[w]||0)+1}
+}
+const topw=(W,n)=>Object.fromEntries(Object.entries(W||{}).sort((a,b)=>b[1]-a[1]).slice(0,n));
+function hit(login,name,t,uid,text='',tags={}){
   same(login,uid,t);
   const dd=day(t),u=rec(login,name,t);here.add(login);wrote.add(login);
   const min=Math.floor(t/6e4);
-  u.n=name;if(uid)u.i=uid;u.m++;if(Math.floor(u.l/6e4)!==min)u.a++;if(!u.d.includes(dd))u.d.push(dd);u.l=t;
+  u.n=name;if(uid)u.i=uid;words(u,text,tags);u.m++;if(Math.floor(u.l/6e4)!==min)u.a++;if(!u.d.includes(dd))u.d.push(dd);u.l=t;
   dirty=true;clearTimeout(saveT);saveT=setTimeout(save,1500);
   if(!drawT)drawT=setTimeout(()=>{drawT=0;draw()},700);
 }
@@ -160,7 +172,7 @@ function line(s){
   if(j=/^:([^!\s]+)!\S+ (JOIN|PART) #/.exec(s)){here[j[2]==='JOIN'?'add':'delete'](j[1].toLowerCase());seen();return}
   const m=/^:([^!\s]+)!\S+ PRIVMSG #\S+ :/.exec(s);if(!m)return;
   const login=m[1].toLowerCase(),text=s.slice(m[0].length);talk(login,tags,text);if(skip(login))return;
-  setTimeout(seen);hit(login,(tags['display-name']||login).replace(/\\s/g,' '),Number(tags['tmi-sent-ts'])||Date.now(),/^\d+$/.test(tags['user-id']||'')?tags['user-id']:'');
+  setTimeout(seen);hit(login,(tags['display-name']||login).replace(/\\s/g,' '),Number(tags['tmi-sent-ts'])||Date.now(),/^\d+$/.test(tags['user-id']||'')?tags['user-id']:'',text,tags);
 }
 function join(c){
   save();clearTimeout(re);here.clear();last=Date.now();seen();if(c!==ch)wrote.clear();if(ws){ws.onclose=null;ws.close()}
@@ -416,7 +428,7 @@ $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObject
 $('im').onclick=()=>$('fi').click();
 function merge(months){
     for(const [k,M] of Object.entries(months))if(/^\d{4}-\d\d$/.test(k))for(const [id,u] of Object.entries(M)){
-      const T=D.months[k]??={},n={n:String(u.n||id),m:+u.m||0,a:+u.a||0,w:+u.w||0,d:Array.isArray(u.d)?u.d.map(String):[],l:+u.l||0};if(/^\d+$/.test(u.i||''))n.i=String(u.i);
+      const T=D.months[k]??={},n={n:String(u.n||id),m:+u.m||0,a:+u.a||0,w:+u.w||0,d:Array.isArray(u.d)?u.d.map(String):[],l:+u.l||0};if(/^\d+$/.test(u.i||''))n.i=String(u.i);if(u.wd&&typeof u.wd==='object')n.wd=Object.fromEntries(Object.entries(u.wd).filter(([w,c])=>w.length<=18&&c>0).slice(0,80).map(([w,c])=>[w,Math.floor(c)]));
       if(n.i&&Object.entries(T).some(([l,o])=>l!==id&&o.i===n.i&&o.m>=n.m))continue; // the old username of someone already moved
       if(!T[id]||n.m>T[id].m||n.m===T[id].m&&n.w>(T[id].w||0))T[id]=n}
 }
@@ -435,6 +447,15 @@ async function sync(){
   if(!db){say('ما قدرنا نوصل للموقع. حدّث الصفحة.');return}
   if(!await u.can()){say('');$('sl').hidden=false;$('sl').onclick=()=>siteLogin().then(a=>a?location.reload():say('هالحساب ما عنده صلاحية على الموقع.')).catch(e=>say(window.siteWhy?siteWhy(e):'ما تم تسجيل الدخول.'));return}
   const now=new Date(),prev=new Date(now.getFullYear(),now.getMonth()-1,1),keys=[prev,now].map(d=>d.getFullYear()+'-'+p2(d.getMonth()+1)),last={},full={};let seenLive=null,ready=false,busy=false,t0=0;
+  // everyone's own recap sheet: one small document each, written again only when it changed
+  const sent=get('sheets',{});
+  async function sheets(k){
+    const L=board(k).filter(u=>u.m||u.w>=10),days=[...new Set(L.flatMap(u=>u.d||[]))].sort().map(d=>+d.slice(8));let n=0;
+    for(const u of L){
+      const w=Object.entries(topw(u.wd,1))[0],j=JSON.stringify({n:u.n,m:u.m,a:u.a,w:u.w||0,d:(u.d||[]).map(d=>+d.slice(8)).sort((a,b)=>a-b),s:days,...(w&&w[1]>1?{x:w}:{})}),id='r_'+k+'_'+(u.i||'l_'+u.id);let h=0;for(const c of j)h=(h*31+c.codePointAt(0))|0;
+      if(sent[id]===h)continue;if(++n>80)break;await db.doc('img/'+id).set({j,at:Date.now()});sent[id]=h}
+    if(n)put('sheets',sent)
+  }
   async function step(){
     if(busy)return;busy=true;
     try{
@@ -446,9 +467,10 @@ async function sync(){
         const v={people:L.length,msgs:L.reduce((a,x)=>a+x.m,0),list:L.slice(0,10).map(x=>({n:x.n,l:x.id,a:x.a,m:x.m,d:(x.d||[]).length,u:av[x.id]?.u||''}))},j=JSON.stringify(v);
         if(last[k]!==j){await db.doc('top/'+k).set({...v,at:Date.now()});last[k]=j}
         if(safe){
-          let M=D.months[k],f=JSON.stringify(M);
+          let M=Object.fromEntries(Object.entries(D.months[k]).map(([l,u])=>[l,u.wd?{...u,wd:topw(u.wd,12)}:u])),f=JSON.stringify(M);
           if(new Blob([f]).size>9e5){M=Object.fromEntries(Object.entries(M).sort((x,y)=>y[1].m-x[1].m||(y[1].w||0)-(x[1].w||0)).slice(0,4000));f=JSON.stringify(M)}
           if(full[k]!==f){await db.doc('bot/'+k).set({j:f,at:Date.now()});full[k]=f}
+          await sheets(k);
         }
       }
       if(safe)t0=Date.now();

@@ -289,6 +289,9 @@ article h3{font-size:18px;line-height:1.45;overflow-wrap:anywhere}article p{over
 <div id="v-recap">
 <div class="w"><div class="sec"><span class="num" aria-hidden="true">08</span><div class="tt"><h2 class="ht">ريكاب الشهر<small lang="en" aria-hidden="true">MONTHLY RECAP</small></h2></div><div class="ctl"><nav id="rnav" class="nav" hidden aria-label="سنة الريكاب"><div id="ry" class="yrs"></div></nav><div class="btns" hidden><span class="rs" id="rs"></span><a class="go" id="rd" target="_blank" rel="noopener" hidden>أرسل ريكابك بالديسكورد</a><button class="go" id="ru" hidden>ارفع ريكابك</button><button class="go" id="ra" hidden>أضف ريكاب</button><button id="rt" hidden></button></div></div></div></div>
 <main class="w"><div id="bx"></div><div id="rl"></div></main></div>
+<div id="v-ideas" hidden><div class="w"><div class="sec"><span class="num" aria-hidden="true">09</span><div class="tt"><h2 class="ht">الأفكار والاقتراحات</h2><p>تنتظر موافقتك، وتطلع بالموقع بعدها</p></div></div></div>
+<main class="w"><p id="iam" role="status"></p><h2 style="font-size:24px;margin-bottom:12px">تنتظر موافقتك</h2><div id="iaw" class="rc iag"></div><h2 style="font-size:24px;margin:34px 0 12px">اللي بالموقع</h2><div id="ial" class="rc iag"></div><h2 style="font-size:24px;margin:34px 0 12px">ريكاب قناتك</h2><p><a class="go" style="display:inline-block;padding:12px 26px;border-radius:14px;text-decoration:none" href="recap.html?me">افتح ريكابك</a></p></main></div>
+<style>#v-ideas main{padding-bottom:60px}.iag{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.iag select{font:inherit;min-height:44px;border-radius:12px;padding:4px 12px;background:#0a1626;color:#fff;border:1px solid #47709a}.iag h3{overflow-wrap:anywhere}</style>
 <footer id="foot" hidden><b class="fn" id="fn" dir="ltr" aria-hidden="true"></b><nav id="fs" aria-label="حسابات القناة"></nav><p><span id="fy"></span> <span>جميع الحقوق محفوظة.</span></p></footer>
 <style>
 .nav{background:var(--deep);color:#fff;padding-block:14px}
@@ -962,7 +965,7 @@ if(hot?.ready)hot.ready(boot);else boot(hot?.data);
   try{
     db=await window.claude?.use('db');
     if(!db){clearTimeout(slow);$('msg').textContent='ما قدرنا نحمّل الموقع. تأكد من النت وحدّث الصفحة.';return}
-    window.claude.use('user').then(async u=>{can=u?(await u.can('data.write'))!==false:true;render();center();admin();if(can&&HOST)Promise.all([db.doc('site/about').get(),db.doc('site/recap').get()]).then(([a])=>{if(!a.exists)firstFill()}).catch(()=>{});if(can&&HOST)db.collection('inbox').onSnapshot(s=>{box=s.docs.map(d=>({...d.data(),id:d.id}));inbox()},()=>{});if(can)db.collection('private').onSnapshot(s=>{priv=Object.fromEntries(s.docs.map(d=>[d.id,d.data().link]));render()},()=>{})}).catch(()=>{can=true;render()});
+    window.claude.use('user').then(async u=>{can=u?(await u.can('data.write'))!==false:true;render();center();admin();if(can&&HOST)Promise.all([db.doc('site/about').get(),db.doc('site/recap').get()]).then(([a])=>{if(!a.exists)firstFill()}).catch(()=>{});if(can&&HOST)db.collection('inbox').onSnapshot(s=>{box=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>!String(x.d||'').startsWith('idea:'));inbox()},()=>{});if(can)db.collection('private').onSnapshot(s=>{priv=Object.fromEntries(s.docs.map(d=>[d.id,d.data().link]));render()},()=>{})}).catch(()=>{can=true;render()});
     window.claude.use('assets').then(a=>{assets=a;if($('dlg').open)pic()}).catch(()=>{});
     const bad=()=>{$('msg').textContent='انقطع الاتصال. حدّث الصفحة.'};
     db.doc('site/about').onSnapshot(s=>{if(s.exists)about=s.data();else if(!s.metadata.fromCache)about=null;if(s.exists||!s.metadata.fromCache)aok=true;rest();air()},bad);
@@ -1040,5 +1043,7 @@ document.documentElement.addEventListener('pointerleave',()=>{off();mx=my=-999})
 if('IntersectionObserver'in window){const io=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);setTimeout(()=>x.target.classList.remove('rv','in'),900)}}),{threshold:.01});for(const i of ['ai','artl','supl','donl','modl','rl','tls','board']){const e=document.getElementById(i);if(e){e.classList.add('rv');io.observe(e)}}}
 })();
 </script>
+<script src="tw.js?v=56f372a3"></script>
+<script src="ideas-admin.js?v=94df3673"></script>
 </body>
 </html>

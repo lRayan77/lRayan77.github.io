@@ -7,7 +7,7 @@ from pathlib import Path
 OUT = Path(sys.argv[1]); PUB = OUT / 'supporters.json'; ENC = OUT / 'state.enc'
 CHANNEL = 'lrayan77'; BACK = 'https://lrayan77.github.io/connect.html'; FIRST = '2026-12'
 E = lambda k: (os.environ.get(k) or '').strip()
-TW = os.environ.get('TW_BASE', 'https://api.twitch.tv/helix/'); TWA = os.environ.get('TWA_BASE', 'https://id.twitch.tv/oauth2/token'); TOP = os.environ.get('TOP_URL', 'https://firestore.googleapis.com/v1/projects/lrayan77/databases/(default)/documents/top'); SL = os.environ.get('SL_BASE', 'https://streamlabs.com/api/v2.0/')
+TW = os.environ.get('TW_BASE', 'https://api.twitch.tv/helix/'); TWA = os.environ.get('TWA_BASE', 'https://id.twitch.tv/oauth2/token'); KEYS = os.environ.get('KEYS_URL', 'https://id.twitch.tv/oauth2/keys'); TOP = os.environ.get('TOP_URL', 'https://firestore.googleapis.com/v1/projects/lrayan77/databases/(default)/documents/top'); SL = os.environ.get('SL_BASE', 'https://streamlabs.com/api/v2.0/')
 now = datetime.now(timezone(timedelta(hours=3)))
 month = lambda d: f'{d.year}-{d.month:02d}'
 problems = []
@@ -33,6 +33,20 @@ def save():
     if json.dumps(state, sort_keys=True) != before: ENC.write_bytes(ssl(['-salt'], json.dumps(state).encode()))
     PUB.write_text(json.dumps(pub, ensure_ascii=False, separators=(',', ':'), sort_keys=True))
 put = lambda mn, k, rows: M.setdefault(mn, {}).__setitem__(k, sorted(rows, key=lambda x: (-x['v'], x['n'].lower()))[:50])
+
+def streams(get, me):
+    """How long he was live, per month: saved broadcasts, plus the one running now. A stream belongs to the day it began (days change at 6 am)."""
+    S = pub.setdefault('s', {}); rows = []
+    for v in get('videos', {'user_id': me['id'], 'type': 'archive', 'first': 100})['data']:
+        t = {u: int(n) for n, u in re.findall(r'(\d+)([hms])', v['duration'])}
+        rows.append((v.get('stream_id') or 'v' + v['id'], v['created_at'], t.get('h', 0) * 60 + t.get('m', 0)))
+    for v in get('streams', {'user_id': me['id']})['data']:
+        d = datetime.fromisoformat(v['started_at'].replace('Z', '+00:00')); rows.append((v['id'], v['started_at'], int((now - d).total_seconds() // 60)))
+    for i, at, mins in rows:
+        d = datetime.fromisoformat(at.replace('Z', '+00:00')).astimezone(now.tzinfo) - timedelta(hours=6); k = month(d)
+        if k < FIRST or mins < 5: continue
+        o = S.setdefault(k, {}).get(str(i)); S[k][str(i)] = [d.day, max(mins, o[1] if o else 0)]
+    print('Streams:', {k: len(v) for k, v in S.items()})
 
 def chat(get):
     """Pictures for the chat top. The bot reads the chat without signing in, so it has names only."""
@@ -88,6 +102,11 @@ def twitch():
         pics = {x['login']: x['profile_image_url'].replace('-300x300', '-150x150') for x in get('users', {'login': L})['data']}
         for x in top:
             if x['l'] in pics: x['u'] = pics[x['l']]
+    pub['cid'] = E('TWITCH_ID')  # the app's public number, which every Twitch sign-in link shows; the secret never leaves this job
+    try: streams(get, me)
+    except Exception as e: problems.append(f'streams: {type(e).__name__} {e}')
+    try: pub['jwks'] = call(KEYS)
+    except Exception as e: problems.append(f'keys: {type(e).__name__} {e}')
     try: chat(get)
     except Exception as e: problems.append(f'chat pictures: {type(e).__name__} {e}')
     print('Twitch: ok', len(M.get(mn, {}).get('b', [])), 'bits,', len(subs), 'gifts running')

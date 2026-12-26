@@ -1,0 +1,52 @@
+// The monthly recap card and the ideas board. Both use the visitor's Twitch name (tw.js).
+(()=>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),V=$('v-ideas'),RB=$('rl2');if(!V||!RB)return;
+const EN=document.documentElement.lang==='en',T=(a,e)=>EN?e:a,PAGE=location.pathname.split('/').pop();
+const MN=EN?'January February March April May June July August September October November December'.split(' '):'يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' ');
+const CT={ev:T('فعالية','Event'),gm:T('لعبة','Game'),mv:T('فلم أو مسلسل','Movie or show'),st:T('الموقع','Website'),ot:T('غيرها','Other')},ST={new:'',plan:T('بنسويها','Planned'),done:T('سويناها','Done')};
+const TWI='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4.300 2L2.500 6.500v13H7V22h3l2.500-2.500h3.800L21.500 14V2zm15.200 11l-3 3h-4.300l-2.500 2.500V16H6V4h13.500zM15.500 7h2v5h-2zM10.500 7h2v5h-2z"/></svg>',BULB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.700 10.700c.8.7 1.200 1.500 1.200 2.300h5c0-.8.4-1.600 1.200-2.300A6 6 0 0 0 12 3z"/></svg>';
+let list=null,likes=[],uid='',sort='new',cat='ev',db=null,busy=false;
+const pic=(p,n)=>/^https:\/\/static-cdn\.jtvnw\.net\/[\w./%-]+$/.test(p||'')?`<img class="iav" src="${esc(p)}" alt="">`:`<i class="iav" aria-hidden="true">${esc([...String(n||'?')][0].toUpperCase())}</i>`;
+const btn=(id,t)=>`<button type="button" class="twb" id="${id}">${TWI}<span>${t}</span></button>`;
+const signin=(to,out)=>async e=>{const b=e.currentTarget;b.disabled=true;out.textContent=T('لحظة، نوديك تويتش…','Taking you to Twitch…');try{await TW.login(to)}catch(x){out.textContent=x.message||T('ما ضبط الدخول، جرّب مرة ثانية.','Sign-in failed, please try again.');b.disabled=false}};
+const user=m=>`<div class="iu">${pic(m.p,m.n)}<b dir="auto">${esc(m.n)}</b><button type="button" class="iout">${T('خروج','Sign out')}</button></div>`;
+const leave=()=>{TW.out();recap();form();cards()};
+// ---- recap ----
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+function recap(){
+  const m=TW.me(),n=new Date(Date.now()-216e5),ks=[0,1,2].map(i=>key(new Date(n.getFullYear(),n.getMonth()-i,1))).filter(k=>k>='2026-12');
+  RB.innerHTML=`<div class="rsoon"><b>${T('ريكابك مع البث','Your stream recap')}</b>${m?user(m):''}<p>${m?T('اختر الشهر وشف ساعاتك ورسايلك وحضورك وأكثر كلمة كتبتها.','Pick a month to see your hours, messages, attendance and most used word.'):T('ادخل بحسابك في تويتش، ويطلع لك شهرك معنا: ساعاتك ورسايلك وحضورك وأكثر كلمة كتبتها.','Sign in with Twitch to see your month with us: hours, messages, attendance and most used word.')}</p>${m?`<div class="rms">${ks.map((k,i)=>`<a class="rmb" href="recap.html#${k}">${T('ريكاب ','')}${MN[+k.slice(5)-1]}${T('',' recap')}${i?'':`<small>${T('للحين ما خلص','still running')}</small>`}</a>`).join('')}</div>`:btn('rin',T('دخول بتويتش','Sign in with Twitch'))}<p class="hint" id="rmsg" role="status">${m?'':T('ناخذ اسمك وصورتك بس، وما نقدر نسوي شيء بحسابك.','We only get your name and picture, and cannot do anything with your account.')}</p></div>`;
+  const b=$('rin');if(b)b.onclick=signin(PAGE+'#recap',$('rmsg'));const o=RB.querySelector('.iout');if(o)o.onclick=leave;
+}
+// ---- ideas ----
+function form(){
+  const m=TW.me(),F=$('iform');
+  if(!m){F.innerHTML=`<span class="ibulb">${BULB}</span><h3>${T('عندك فكرة للبث؟','Have an idea for the stream?')}</h3><p>${T('ادخل بحسابك في تويتش واكتب اقتراحك، أو صوّت لأفكار غيرك.','Sign in with Twitch to share your idea or vote for others.')}</p>${btn('iin',T('دخول بتويتش','Sign in with Twitch'))}<p class="hint" id="imsg" role="status"></p>`;$('iin').onclick=signin(PAGE+'#ideas',$('imsg'));return}
+  F.innerHTML=`<span class="ibulb">${BULB}</span><h3>${T('وش فكرتك؟','What is your idea?')}</h3>${user(m)}<form id="ifm"><div class="ict" role="group" aria-label="${T('نوع الفكرة','Type of idea')}">${Object.entries(CT).map(([k,v])=>`<button type="button" data-c="${k}" aria-pressed="${k===cat}">${v}</button>`).join('')}</div><label for="ih">${T('الفكرة باختصار','The idea in short')}</label><input id="ih" maxlength="60" required autocomplete="off" dir="auto"><label for="ib">${T('التفاصيل (اختياري)','Details (optional)')}</label><textarea id="ib" maxlength="300" rows="4" dir="auto"></textarea><button class="isend">${T('أرسل الفكرة','Send the idea')}</button></form><p class="hint" id="imsg" role="status">${T('تطلع هنا بعد ما توافق عليها الإدارة.','It appears here once the admins approve it.')}</p>`;
+  F.querySelector('.iout').onclick=leave;
+  F.querySelector('.ict').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b)};
+  $('ifm').onsubmit=async e=>{e.preventDefault();if(busy)return;const h=$('ih').value.trim(),t=$('ib').value.trim(),o=$('imsg');if(h.length<4){o.textContent=T('اكتب الفكرة أول.','Write the idea first.');$('ih').focus();return}
+    busy=true;o.textContent=T('جاري الإرسال…','Sending…');
+    try{await siteEnter();const u=await siteUser();
+      // the signed card belongs to this browser's silent pass; if that changed, Twitch is asked again
+      if(!u||u.id!==m.u){TW.out();form();$('imsg').textContent=T('انتهى دخولك، ادخل بتويتش مرة ثانية.','Your sign-in ended, please sign in again.');return}
+      await siteSend(m.n.slice(0,40)||'?',t.slice(0,300),'idea:'+JSON.stringify({h,c:cat,j:m.j}),2099);$('ifm').reset();o.textContent=T('وصلت فكرتك ✓ تطلع هنا بعد ما توافق عليها الإدارة.','Your idea arrived ✓ It appears here once approved.')}
+    catch(x){o.textContent=/5/.test(x?.message||'')?T('عندك 5 أفكار تنتظر الموافقة. انتظر لين تراجعها الإدارة.','You have 5 ideas waiting for approval. Please wait until they are reviewed.'):T('ما وصلت، جرّب بعد شوي.','Not sent, please try again shortly.')}
+    finally{busy=false}};
+}
+const votes=id=>likes.filter(l=>l.a===id).length;
+function cards(){
+  const q=($('iq').value||'').trim().toLowerCase(),A=(list||[]).filter(x=>!q||[x.h,x.t,x.n].join(' ').toLowerCase().includes(q)).sort((a,b)=>sort==='top'?votes(b.id)-votes(a.id)||b.at-a.at:b.at-a.at);
+  $('icn').textContent=(list||[]).length;$('itool').hidden=!(list||[]).length;
+  $('il').innerHTML=list===null?'':A.length?A.map(x=>{const on=likes.some(l=>l.a===x.id&&l.u===uid);return `<article class="idc${x.s==='done'?' dn':''}"><div class="idh">${pic(x.p,x.n)}<b dir="auto">${esc(x.n)}</b><span>${CT[x.c]||CT.ot}</span></div><h4 dir="auto">${esc(x.h)}</h4>${x.t?`<p dir="auto">${esc(x.t)}</p>`:''}<div class="idf"><button type="button" data-v="${esc(x.id)}" aria-pressed="${on}" aria-label="${T('صوّت للفكرة','Vote for this idea')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4.500-8a2.500 2.500 0 0 1 2.300 3.200L13 9h5.500a2 2 0 0 1 2 2.400l-1.300 7A2 2 0 0 1 17.200 20H7"/></svg><b>${votes(x.id)}</b></button>${ST[x.s]?`<em class="s-${x.s}">${ST[x.s]}</em>`:''}</div></article>`}).join(''):`<div class="ino">${BULB}<b>${q?T('ما لقينا فكرة بهالكلام','No idea matches that'):T('للحين ما فيه أفكار','No ideas yet')}</b><p>${q?'':T('كن أول واحد يقترح.','Be the first to suggest one.')}</p></div>`;
+}
+$('iq').oninput=cards;$('iso').onclick=e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b);cards()};
+$('il').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||busy)return;const id=b.dataset.v;
+  if(!TW.me()){$('imsg').textContent=T('لازم تدخل بتويتش عشان تصوّت.','Sign in with Twitch to vote.');$('iform').scrollIntoView({block:'center',behavior:'smooth'});return}
+  busy=true;try{await siteEnter();uid=(await siteUser()).id;const on=likes.some(l=>l.a===id&&l.u===uid),k='likes/'+id+'_'+uid;await(on?db.doc(k).delete():db.doc(k).set({a:id,at:Date.now()}))}catch{$('imsg').textContent=T('ما انحفظ صوتك، جرّب مرة ثانية.','Your vote was not saved, please try again.')}finally{busy=false}};
+recap();form();
+claude.use('db').then(d=>{db=d;if(!d){list=[];cards();return}
+  siteUser().then(u=>{uid=u?.id||'';cards()}).catch(()=>{});
+  d.doc('site/ideas').onSnapshot(s=>{if(!s.exists&&s.metadata.fromCache)return;list=s.exists&&Array.isArray(s.data().l)?s.data().l:[];cards()},()=>{list=[];cards()});
+  d.collection('likes').onSnapshot(s=>{likes=s.docs.map(x=>({a:x.data().a,u:x.id.slice(String(x.data().a).length+1)}));cards()},()=>{})});
+})();
