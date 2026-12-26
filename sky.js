@@ -5,8 +5,9 @@ const c=document.getElementById('hb3'),r=document.getElementById('hb4');if(!c||!
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,W=1280,H=720;let K=1.5;
 const load=u=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=u});
 Promise.all([load('sky.webp'),load('sky-map.png')]).then(([pic,map])=>{
-  const g=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g)return;
-  const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o},P=g.createProgram();
+  const g=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});let ut; // without a graphics card the clouds stay still and the ribbons still move
+  if(g){
+  const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(o));return o};const P=g.createProgram();
   g.attachShader(P,sh(g.VERTEX_SHADER,'attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));
   g.attachShader(P,sh(g.FRAGMENT_SHADER,`precision highp float;varying vec2 u;uniform sampler2D p,m;uniform float t;
   float h(vec2 q){q=fract(q*vec2(.1031,.1030));q+=dot(q,q.yx+33.33);return fract((q.x+q.y)*q.x*7.31);}
@@ -29,7 +30,7 @@ Promise.all([load('sky.webp'),load('sky-map.png')]).then(([pic,map])=>{
   g.linkProgram(P);g.useProgram(P);
   g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(P,0,'a');const al=g.getAttribLocation(P,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
   [pic,map].forEach((im,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);for(const [a,b] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,a,b)});
-  g.uniform1i(g.getUniformLocation(P,'p'),0);g.uniform1i(g.getUniformLocation(P,'m'),1);const ut=g.getUniformLocation(P,'t');
+  g.uniform1i(g.getUniformLocation(P,'p'),0);g.uniform1i(g.getUniformLocation(P,'m'),1);ut=g.getUniformLocation(P,'t');}else c.style.visibility='hidden';
   // his outline, used to hide the start of each ribbon behind him
   const M=document.createElement('canvas');M.width=W;M.height=H;{const x=M.getContext('2d');x.drawImage(map,0,0);const d=x.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){a[i+3]=a[i];a[i]=a[i+1]=a[i+2]=0}x.putImageData(d,0,0)}
   const x=r.getContext('2d');
@@ -47,18 +48,18 @@ Promise.all([load('sky.webp'),load('sky-map.png')]).then(([pic,map])=>{
     x.beginPath();for(let i=0;i<=N;i++){const p=C[i];x.lineTo(p.X+p.nx*p.w*.45,p.Y+p.ny*p.w*.45)}x.strokeStyle='#5f77ad55';x.lineWidth=3;x.stroke();
   }
   function draw(t){
-    g.uniform1f(ut,t);g.drawArrays(g.TRIANGLES,0,3);
+    if(g){g.uniform1f(ut,t);g.drawArrays(g.TRIANGLES,0,3)}
     x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,r.width,r.height);x.setTransform(K,0,0,K,0,0);R.forEach(o=>ribbon(o,t));
     x.globalCompositeOperation='destination-out';x.drawImage(M,0,0);x.globalCompositeOperation='source-over';
   }
   // a phone shows only the middle of the picture, so only that part is drawn; a slow device gets fewer pixels
   const phone=matchMedia('(max-width:500px)');
-  function size(k){K=k;c.width=W*k;c.height=H*k;r.width=W*k;r.height=H*k;g.viewport(0,0,c.width,c.height);if(phone.matches){g.enable(g.SCISSOR_TEST);g.scissor(c.width*.18|0,0,c.width*.62|0,c.height)}else g.disable(g.SCISSOR_TEST)}
-  size(1.5);phone.addEventListener?.('change',()=>size(K));window.skyDraw=draw;let sum=0,cnt=0;
+  function size(k){K=k;c.width=W*k;c.height=H*k;r.width=W*k;r.height=H*k;if(!g)return;g.viewport(0,0,c.width,c.height);if(phone.matches){g.enable(g.SCISSOR_TEST);g.scissor(c.width*.18|0,0,c.width*.62|0,c.height)}else g.disable(g.SCISSOR_TEST)}
+  size(g?1.5:1);phone.addEventListener?.('change',()=>size(K));window.skyDraw=draw;let sum=0,cnt=0;
   let on=true,id=0,T=20+Math.random()*400,last=0;
   const step=n=>{id=0;if(!on||document.hidden)return;if(n-last>=15){if(n-last<200){sum+=n-last;if(++cnt===50){if(sum/cnt>27&&K>.8)size(K>1.2?1:.75);sum=cnt=0}}T+=Math.min(.05,(n-last)/1000);last=n;draw(T)}id=requestAnimationFrame(step)};
   const go=()=>{if(!id&&on&&!document.hidden){last=performance.now();id=requestAnimationFrame(step)}};
-  c.addEventListener('webglcontextlost',()=>{on=false;c.style.visibility=r.style.visibility='hidden'});
+  c.addEventListener('webglcontextlost',()=>{on=false;c.style.visibility='hidden'});
   draw(T);if(calm)return;
   new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;go()}).observe(c);document.addEventListener('visibilitychange',go);go();
 }).catch(e=>console.error('sky',e));
