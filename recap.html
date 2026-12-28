@@ -24,18 +24,21 @@ canvas{width:100%;height:100%;display:block}
 button{font:700 15px/1.2 Alexandria,Tahoma,sans-serif;min-height:46px;padding:6px 15px;border-radius:99px;border:1px solid #ffffff3d;background:#ffffff12;color:#fff;cursor:pointer;white-space:nowrap}
 button[aria-pressed=true]{background:#fff;color:#1a0f3d}
 button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}.nv:focus-visible{outline-offset:-5px}
-[hidden]{display:none!important}#gt{display:grid;justify-items:center;gap:16px;text-align:center;font-size:19px;padding:20px;max-width:32ch}#gt a{color:#ffdf9a}#gb{background:#fff;color:#1a0f3d;min-height:54px;font-size:17px;padding-inline:30px}.no:empty{display:none}</style></head><body>
+[hidden]{display:none!important}#gt{display:grid;justify-items:center;gap:16px;text-align:center;font-size:19px;padding:20px;max-width:32ch}#gt a{color:#ffdf9a}#gb{background:#fff;color:#1a0f3d;min-height:54px;font-size:17px;padding-inline:30px}.no:empty{display:none}
+.mo{font:700 16px/1.3 Alexandria,Tahoma,sans-serif;color:#fff;min-height:50px;padding:6px 24px 6px 46px;border-radius:99px;border:1px solid #ffffff59;background:#0b0820a6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 18px center/18px;-webkit-appearance:none;appearance:none;cursor:pointer}.mo option{color:#111;background:#fff}.mo:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+#stg .mo{position:absolute;z-index:2;left:50%;bottom:26px;transform:translateX(-50%);display:none}#stg.first .mo{display:block}</style></head><body>
 <p class="no" id="nt"></p>
-<div id="gt"><p id="gm">لحظة، نجهز ريكابك…</p><button id="gb" type="button" hidden></button><a id="gh" href="try.html#recap" hidden>ارجع للموقع</a></div>
+<div id="gt"><p id="gm">لحظة، نجهز ريكابك…</p><button id="gb" type="button" hidden></button><select class="mo" aria-label="اختر الشهر" hidden></select><a id="gh" href="try.html#recap" hidden>ارجع للموقع</a></div>
 <div id="stg" hidden><canvas id="c" role="img"></canvas><div id="br" aria-hidden="true"></div><button class="nv" id="pv" type="button" aria-label="اللي قبل"></button><button class="nv" id="nx" type="button" aria-label="اللي بعد"></button><button class="nv" id="ps" type="button" aria-label="إيقاف"></button>
 <span id="pi" aria-hidden="true"><svg class="ic pa" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14" stroke-width="3.400"/></svg></span>
+<select class="mo" aria-label="اختر الشهر"></select>
 <div id="ac"><button id="go" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12v7.500h14V12"/></svg>شير</button><button id="ag" type="button" aria-label="أعد من الأول"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5"/></svg></button></div>
 <div id="sh" role="dialog" aria-label="شير الريكاب"><div><button class="x0" id="xs" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.700 3h3.300l-7.200 8.200L22.300 21h-6.600l-5.200-6.300L4.600 21H1.300l7.700-8.800L.9 3h6.800l4.700 5.700zM16.500 19.100h1.800L6.900 4.800H5z"/></svg>شير في X</button><button id="sv" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.500V15M7.500 10.500L12 15l4.500-4.500M5 16v4h14v-4"/></svg>احفظ الصورة</button><button id="cx" type="button">إغلاق</button><p id="st" role="status" class="no"></p></div></div></div>
 <script>window.SITE_ADMIN=new URLSearchParams(location.search).has('me')</script><script src="fb.js?v=53bf893e"></script><script src="tw.js"></script>
 <script>
 const W=1080,H=1920,$=i=>document.getElementById(i),cv=$('c'),A='Alexandria, Tahoma, sans-serif',B='"IBM Plex Sans Arabic", Tahoma, sans-serif';
 const ME=window.SITE_ADMIN,MN='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' '),PAL=[['s6',['#fff3cf','#ffc14d','#7a2a26']],['s5',['#f3e8ff','#c39bff','#321a7a']],['s2',['#e4f3ff','#79b4ff','#0f2358']]];
-let SD=[],O=null,MON='',NOWM=false;
+let SD=[],O=null,MON='';
 // Arabic counting: [one, two, 3 to 10, more]
 const cn=(n,f)=>n===1?f[0]:n===2?f[1]:n>=3&&n<=10?f[2]:f[3],num=(n,f)=>n===1||n===2?cn(n,f):nf(n)+' '+cn(n,f);
 const HR=['ساعة','ساعتين','ساعات','ساعة'],MI=['دقيقة','دقيقتين','دقايق','دقيقة'],BT=['بث واحد','بثين','بثوث','بث'],RS=['رسالة','رسالتين','رسايل','رسالة'],TM=['مرة وحدة','مرتين','مرات','مرة'];
@@ -93,10 +96,14 @@ function rank(t,k,c,sh,title,L,v){sky(k,t);petals(t,c,9);shade(sh,120,1800,'d9')
   L.forEach((p,i)=>{const e=eo((t-.55-(L.length-1-i)*.32)/.6);if(e<=0)return;const Y=600+i*212;x.save();x.globalAlpha*=e;x.translate((1-e)*-160,0);x.fillStyle=i?'#ffffff1c':'#ffffff38';x.beginPath();x.roundRect(80,Y-86,W-160,184,54);x.fill();if(!i){x.lineWidth=5;x.strokeStyle='#ffd76a';x.stroke()}
    face({im:p.im,l:[...p.n][0].toUpperCase(),c:i?[c,c,sh]:['#fff3cf','#ffc14d','#7a2a26']},W-190,Y+6,64);tx(''+(i+1),140,Y+34,78,{c:i?c:'#ffd76a',al:'left'});tx(p.n,W-280,Y-2,58,{al:'right',max:560});tx(v(p),W-280,Y+66,44,{al:'right',w:700,c,max:560});x.restore()})}
 const plan=o=>ME?['hi','time','chat',...(o.t3.length?['top3']:[]),...(o.t1.length?['top1']:[]),...(o.t2.length?['top2']:[]),'card']:['hi',...(SD.length?['moon']:[]),'time',...(o.m?['chat']:[]),...(o.wd?.length?['word']:[]),'card'];
+// every month since the count began, newest first; the page opens on the current one
+const MO=[...document.querySelectorAll('.mo')],months=()=>{const L=[];for(let d=new Date(now.getFullYear(),now.getMonth(),1);key(d)>='2026-12';d.setMonth(d.getMonth()-1))L.push(key(d));return L};
+const fillM=k=>MO.forEach(m=>{const L=months();if(!L.includes(k))L.push(k);m.innerHTML=L.map(q=>`<option value="${q}">${MN[+q.slice(5)-1]} ${q.slice(0,4)}</option>`).join('');m.value=k});
+MO.forEach(m=>{m.onfocus=()=>held=1;m.onblur=()=>held=0;m.onchange=()=>{held=0;m.blur();location.hash=m.value}});
 let who=0,i=0,t0=0,held=0,off=0,P=[];const LEN=5.6;
 function size(){const r=$('stg').getBoundingClientRect(),q=Math.min(1080,Math.round(r.width*Math.min(devicePixelRatio||1,2.25)));cv.width=q;cv.height=Math.round(q*16/9)}
 function bars(){$('br').innerHTML=P.map(()=>'<i></i>').join('')}
-function go(n){i=cl(n,0,P.length-1);t0=performance.now();stop(0);$('stg').classList.toggle('end',i===P.length-1);const o=O;cv.setAttribute('aria-label',`${o.n}: ${{hi:'ريكاب '+MON,moon:`حضور ${at(o).length} من ${SD.length} بث`,time:dur(o.w),chat:num(o.m,RS),word:'أكثر كلمة: '+o.wd?.[0]?.[0],top1:'أكثر من كتب: '+o.t1?.map(p=>p.n).join('، '),top3:'أكثر من تفاعل: '+o.t3?.map(p=>p.n).join('، '),top2:'أكثر من تربص: '+o.t2?.map(p=>p.n).join('، '),card:'بطاقة الشهر'}[P[i]]}`)}
+function go(n){i=cl(n,0,P.length-1);t0=performance.now();stop(0);$('stg').classList.toggle('end',i===P.length-1);$('stg').classList.toggle('first',!i);const o=O;cv.setAttribute('aria-label',`${o.n}: ${{hi:'ريكاب '+MON,moon:`حضور ${at(o).length} من ${SD.length} بث`,time:dur(o.w),chat:num(o.m,RS),word:'أكثر كلمة: '+o.wd?.[0]?.[0],top1:'أكثر من كتب: '+o.t1?.map(p=>p.n).join('، '),top3:'أكثر من تفاعل: '+o.t3?.map(p=>p.n).join('، '),top2:'أكثر من تربص: '+o.t2?.map(p=>p.n).join('، '),card:'بطاقة الشهر'}[P[i]]}`)}
 function stop(v){off=v;$('stg').classList.toggle('off',!!v);$('ps').setAttribute('aria-label',v?'تشغيل':'إيقاف')}
 function render(ctx,w,k,t,o,ex){x=ctx;x.setTransform(w/W,0,0,w/W,0,0);x.globalAlpha=1;x.textBaseline='alphabetic';sc[k](t,o,ex)}
 let last=0;function loop(n){requestAnimationFrame(loop);if(n-last<15||document.hidden)return;const dt=n-last;last=n;if(held||off)t0+=dt;let t=(n-t0)/1000;
@@ -114,7 +121,7 @@ const TX=()=>(ME?`ريكاب قناتي لشهر ${MON}`:`ريكابي لشهر 
 $('sv').onclick=async()=>{if(!F9)return say('لحظة، الصورة تجهز');if(phone())try{await navigator.share({files:[F9]});return}catch(e){if(e.name==='AbortError')return}down();say('نزلت الصورة ✓')};
 $('xs').onclick=async()=>{if(!F9)return say('لحظة، الصورة تجهز');if(phone())try{await navigator.share({files:[F9],text:TX()});return}catch(e){if(e.name==='AbortError')return}
   let ok=0;try{await navigator.clipboard.write([new ClipboardItem({'image/png':F9})]);ok=1}catch{down()}window.open('https://x.com/intent/post?text='+encodeURIComponent(TX()),'_blank','noopener');say(ok?'انتسخت الصورة، الصقها بالتغريدة (Ctrl+V)':'نزلت الصورة، أرفقها بالتغريدة')};
-const gate=(m,b,f)=>{$('gt').hidden=false;$('stg').hidden=true;$('gm').textContent=m;$('gb').hidden=!b;$('gb').textContent=b||'';$('gb').onclick=f||null;$('gh').hidden=false;$('gh').href=ME?'admin.html':'try.html#recap'};
+const gate=(m,b,f)=>{$('gt').hidden=false;$('stg').hidden=true;$('gm').textContent=m;$('gb').hidden=!b;$('gb').textContent=b||'';$('gb').onclick=f||null;MO[0].hidden=false;$('gh').hidden=false;$('gh').href=ME?'admin.html':'try.html#recap'};
 // a picture must come through fetch, or the finished card could not be saved
 const pic=async u=>{if(!/^https:\/\/static-cdn\.jtvnw\.net\//.test(u||''))return null;try{return await createImageBitmap(await(await fetch(u)).blob())}catch{return null}};
 const now=new Date(Date.now()-216e5),key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
@@ -146,7 +153,7 @@ const BOTS=['nightbot','streamelements','streamlabs','moobot','fossabot','wizebo
 const SPY=['commanderroot','anotherttvviewer','lurxx','aliceydra','drapsnatt','tarsai','0ax2','blerp','kofistreambot','own3d','pokemoncommunitygame','frostytoolsdotcom','creatisbot','regressz','8hvdes','rogueg1rl','d0nk7','playwithviewersbot','tangiabot','dixperbro','streamstickers','overlayexpert'];
 let on=false;
 async function start(){
-  const k=month();MON=MN[+k.slice(5)-1]+' '+k.slice(0,4);NOWM=k===key(now);$('nt').textContent='';
+  const k=month();MON=MN[+k.slice(5)-1]+' '+k.slice(0,4);fillM(k);
   try{const o=await(ME?owner(k):viewer(k));if(!o)return;O=o}catch{return gate('ما قدرنا نحمّل الريكاب. حدّث الصفحة وجرّب.')}
   P=plan(O);
   await Promise.all([...['s1','s2','s3','s4','s5','s6','s7','moon'].map(k=>I[k]||load(k,`rc/${k}.webp`)),...['800 40px Alexandria','700 40px Alexandria'].map(f=>document.fonts.load(f,'ريكاب abc 123').catch(()=>{}))]);
