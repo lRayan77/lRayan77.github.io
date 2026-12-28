@@ -456,11 +456,19 @@ async function sync(){
       if(sent[id]===h)continue;if(++n>80)break;await db.doc('img/'+id).set({j,at:Date.now()});sent[id]=h}
     if(n)put('sheets',sent)
   }
+  // how long each stream ran, {month:{start:minutes}}. Twitch gives the start time, so opening this page late still counts the whole stream
+  const H={},hs={};
+  async function uptime(){ // the start in ms, 0 when offline, null when unknown
+    if(B.token&&B.cid)return null;
+    try{const r=await fetch('https://decapi.me/twitch/uptime/'+ch,{cache:'no-store'});if(!r.ok)return null;const t=await r.text();if(/offline/i.test(t))return 0;
+      let m=0;for(const [,n,u] of t.matchAll(/(\d+) (day|hour|minute|second)/g))m+=n*{day:864e5,hour:36e5,minute:6e4,second:1e3}[u];return m?Date.now()-m:null}catch{return null}
+  }
+  function ran(at){const k=day(at).slice(0,7),h=H[k]??={},id=Object.keys(h).find(x=>Math.abs(x-at)<6e5)||String(Math.round(at)),n=Math.round((Date.now()-at)/6e4);if(n>=5)h[id]=Math.max(h[id]||0,n)}
   async function step(){
     if(busy)return;busy=true;
     try{
       // first bring back what was counted before, so an empty browser never replaces good numbers
-      if(!ready){for(const k of keys){const s=await db.doc('bot/'+k).get();if(s.exists)merge({[k]:JSON.parse(s.data().j)})}ready=true;dirty=true;save();periods();draw()}
+      if(!ready){for(const k of keys){const s=await db.doc('bot/'+k).get();if(s.exists)merge({[k]:JSON.parse(s.data().j)});const q=await db.doc('bot/s_'+k).get();if(q.exists){hs[k]=q.data().j;H[k]=JSON.parse(q.data().j)}}ready=true;dirty=true;save();periods();draw()}
       const safe=Date.now()-t0>3e5;
       for(const k of Object.keys(D.months).sort().slice(-2)){
         const L=board(k).filter(x=>x.m);if(!L.length)continue;
@@ -474,16 +482,19 @@ async function sync(){
         }
       }
       if(safe)t0=Date.now();
+      const up=await uptime();if(up)ran(up);
       if(B.token&&B.cid){
         const r=await fetch('https://api.twitch.tv/helix/streams?user_login='+ch,{headers:{Authorization:'Bearer '+B.token,'Client-Id':B.cid}}).catch(()=>null);
         if(r?.ok){
-          const x=(await r.json()).data?.[0],on=!!x,s=await db.doc('site/live').get(),l=s.exists?s.data():{};
+          const x=(await r.json()).data?.[0],on=!!x;if(on&&Date.parse(x.started_at))ran(Date.parse(x.started_at));
+          const s=await db.doc('site/live').get(),l=s.exists?s.data():{};
           // the mark follows Twitch, but a mark the owner set by hand is left alone
           if(on&&!l.on&&seenLive!==true)await db.doc('site/live').set({on:true,auto:true,at:Date.parse(x.started_at)||Date.now()});
           if(!on&&l.on&&l.auto)await db.doc('site/live').set({on:false,auto:true,at:Date.now()});
           seenLive=on;
         }
       }
+      for(const k in H){const j=JSON.stringify(H[k]);if(j!=='{}'&&hs[k]!==j&&(safe||!hs[k])){await db.doc('bot/s_'+k).set({j,at:Date.now()});hs[k]=j}}
       say('الموقع يتحدث لحاله، آخر مرة '+new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'}));
     }catch(e){say(e?.code==='quota_exceeded'?'وصلنا حد Firebase المجاني لليوم، يكمل بكرة.':'ما وصل التحديث للموقع، يجرّب بعد دقيقة.')}
     finally{busy=false}
