@@ -105,6 +105,8 @@ def twitch():
     pub['cid'] = E('TWITCH_ID')  # the app's public number, which every Twitch sign-in link shows; the secret never leaves this job
     try: streams(get, me)
     except Exception as e: problems.append(f'streams: {type(e).__name__} {e}')
+    try: pub['bd'] = {b['set_id']: [[v['id'], v['title'], v['image_url_4x']] for v in b['versions']] for b in get('chat/badges', {'broadcaster_id': me['id']})['data']}  # the channel's own badges: id = months
+    except Exception as e: problems.append(f'badges: {type(e).__name__} {e}')
     try: pub['jwks'] = call(KEYS)
     except Exception as e: problems.append(f'keys: {type(e).__name__} {e}')
     try: chat(get)
