@@ -133,7 +133,8 @@ async function owner(k){
     st=[...new Set([...Object.keys(A),...Object.keys(C)])].flatMap(d=>sum(C[d])>sum(A[d])?C[d]:A[d]); // Twitch's list and the bot's own count: for each day, the fuller one
   if(!s.exists&&!st.length)return gate(`ما فيه بث محسوب في ${MON} للحين.`);
   const M=Object.entries(s.exists?JSON.parse(s.data().j):{}).map(([l,p])=>({l,n:p.n||l,m:p.m||0,w:p.w||0,a:p.a||0,d:p.d||[]})).filter(p=>!BOTS.includes(p.l)),top=(q,f)=>[...q].filter(f).slice(0,5);
-  const face1=async p=>({...p,im:await pic(D.p?.[p.l]||D.p?.[p.n.toLowerCase()])}),t1=await Promise.all(top(M.slice().sort((a,b)=>b.m-a.m),p=>p.m).map(face1)),t2=await Promise.all(top(M.slice().sort((a,b)=>b.w-a.w||b.m-a.m),p=>p.w>=5).map(face1));
+  const ask={},find=l=>ask[l]??=/^\w{2,25}$/.test(l)?fetch('https://decapi.me/twitch/avatar/'+l,{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.text():'').then(t=>t.trim()).catch(()=>''):Promise.resolve(''); // supporters.json has pictures of the public top only
+  const face1=async p=>({...p,im:await pic(D.p?.[p.l]||D.p?.[p.n.toLowerCase()])||await pic(await find(p.l))}),t1=await Promise.all(top(M.slice().sort((a,b)=>b.m-a.m),p=>p.m).map(face1)),t2=await Promise.all(top(M.slice().sort((a,b)=>b.w-a.w||b.m-a.m),p=>p.w>=5).map(face1));
   const days=new Set(M.flatMap(p=>p.d)),mins=st.reduce((a,q)=>a+q[1],0);SD=[];
   // days the bot saw but Twitch has no saved broadcast for: the total is then the longest stay in the chat (shown without a mark, as the owner asked), and the longest stream is the longest stay per day attended
   const got=new Set(st.map(q=>q[0])),lost=new Set([...days].map(d=>+String(d).slice(-2)).filter(d=>!got.has(d))),ap=!st.length||lost.size>0;
