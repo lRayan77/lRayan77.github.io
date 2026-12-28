@@ -53,21 +53,24 @@ function form(){
     finally{busy=false}};
 }
 const score=id=>votes(id)-votes(id+'-d'),votes=id=>likes.filter(l=>l.a===id).length;
-let sure='';
+let sure='';const lock=new Set();
 function cards(){
   const me=TW.me();
   const q=($('iq').value||'').trim().toLowerCase(),A=(list||[]).filter(x=>!q||[x.h,x.t,x.n].join(' ').toLowerCase().includes(q)).sort((a,b)=>sort==='top'?score(b.id)-score(a.id)||b.at-a.at:b.at-a.at);
   $('icn').textContent=(list||[]).length;
-  $('il').innerHTML=list===null?'':A.length?A.map(x=>{const vb=(k,t)=>`<button type="button" data-v="${esc(x.id+k)}" class="${k?'dw':''}" aria-pressed="${likes.some(l=>l.a===x.id+k&&l.u===uid)}" aria-label="${t}">${UP}<b>${votes(x.id+k)}</b></button>`;return `<article class="idc${x.s==='done'?' dn':''}"><div class="idh">${pic(x.p,x.n)}<b dir="auto">${esc(x.n)}</b><span>${CT[x.c]||CT.ot}</span></div><h4 dir="auto">${esc(x.h)}</h4>${x.t?`<p dir="auto">${esc(x.t)}</p>`:''}<div class="idf">${vb('',T('أعجبتني','Like'))}${vb('-d',T('ما أعجبتني','Dislike'))}${ST[x.s]?`<em class="s-${x.s}">${ST[x.s]}</em>`:''}${me&&(boss(me.n)||x.i&&x.i===me.i)?`<button type="button" class="idel" data-d="${esc(x.id)}">${sure===x.id?T('أكيد تحذف؟','Delete it?'):T('حذف','Delete')}</button>`:''}</div></article>`}).join(''):`<div class="ino">${BULB}<b>${q?T('ما لقينا فكرة بهالكلام','No idea matches that'):T('للحين ما فيه أفكار','No ideas yet')}</b><p>${q?'':T('ارسل أول فكرة للبث.','Send the first idea for the stream.')}</p></div>`;
+  const h=list===null?'':A.length?A.map(x=>{const vb=(k,t)=>`<button type="button" data-v="${esc(x.id+k)}" class="${k?'dw':''}" aria-pressed="${likes.some(l=>l.a===x.id+k&&l.u===uid)}" aria-label="${t}">${UP}<b>${votes(x.id+k)}</b></button>`;return `<article class="idc${x.s==='done'?' dn':''}"><div class="idh">${pic(x.p,x.n)}<b dir="auto">${esc(x.n)}</b><span>${CT[x.c]||CT.ot}</span></div><h4 dir="auto">${esc(x.h)}</h4>${x.t?`<p dir="auto">${esc(x.t)}</p>`:''}<div class="idf">${vb('',T('أعجبتني','Like'))}${vb('-d',T('ما أعجبتني','Dislike'))}${ST[x.s]?`<em class="s-${x.s}">${ST[x.s]}</em>`:''}${me&&(boss(me.n)||x.i&&x.i===me.i)?`<button type="button" class="idel${sure===x.id?' sure':''}" data-d="${esc(x.id)}">${sure===x.id?T('أكيد تحذف؟','Delete it?'):T('حذف','Delete')}</button>`:''}</div></article>`}).join(''):`<div class="ino">${BULB}<b>${q?T('ما لقينا فكرة بهالكلام','No idea matches that'):T('للحين ما فيه أفكار','No ideas yet')}</b><p>${q?'':T('ارسل أول فكرة للبث.','Send the first idea for the stream.')}</p></div>`;
+  // a new like only changes its own button; the cards are drawn again only when an idea or its words changed
+  const k=h.replace(/ aria-pressed="\w+"/g,'').replace(/<b>-?\d+<\/b>/g,'');if($('il').K!==k){$('il').K=k;$('il').innerHTML=h}else hearts();
 }
+function hearts(){for(const b of $('il').querySelectorAll('[data-v]')){const n=String(votes(b.dataset.v)),on=String(likes.some(l=>l.a===b.dataset.v&&l.u===uid)),t=b.querySelector('b');if(t.textContent!==n)t.textContent=n;if(b.getAttribute('aria-pressed')!==on){b.setAttribute('aria-pressed',on);b.classList.toggle('pop',on==='true')}}}
 $('iq').oninput=cards;$('iso').onclick=e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b);cards()};
 const again=()=>{TW.out();recap();form();cards();$('imsg').textContent=T('انتهى دخولك، ادخل بتويتش مرة ثانية.','Your sign-in ended, please sign in again.');$('iform').scrollIntoView({block:'center',behavior:'smooth'})};
 $('il').onclick=async e=>{const d=e.target.closest('[data-d]');
   if(d){const id=d.dataset.d,m=TW.me();if(busy||!m)return;if(sure!==id){sure=id;cards();setTimeout(()=>{if(sure===id){sure='';cards()}},4000);return}
     busy=true;sure='';d.disabled=true;try{await siteEnter();const u=await siteUser();if(!u||u.id!==m.u)return again();await db.doc('gone/'+id+'_'+u.id).set({a:id,j:m.j,at:Date.now()})}catch{$('imsg').textContent=T('ما انحذفت، جرّب مرة ثانية.','Not deleted, please try again.');cards()}finally{busy=false}return}
-  const b=e.target.closest('[data-v]');if(!b||busy)return;const id=b.dataset.v;
+  const b=e.target.closest('[data-v]');if(!b)return;const id=b.dataset.v,base=id.replace(/-d$/,'');if(lock.has(base))return;
   if(!TW.me()){$('imsg').textContent=T('لازم تدخل بتويتش عشان تصوّت.','Sign in with Twitch to vote.');$('iform').scrollIntoView({block:'center',behavior:'smooth'});return}
-  busy=true;try{await siteEnter();uid=(await siteUser()).id;const on=likes.some(l=>l.a===id&&l.u===uid),k='likes/'+id+'_'+uid;const ot=id.endsWith('-d')?id.slice(0,-2):id+'-d';await(on?db.doc(k).delete():db.doc(k).set({a:id,at:Date.now()}));if(!on&&likes.some(l=>l.a===ot&&l.u===uid))await db.doc('likes/'+ot+'_'+uid).delete()}catch{$('imsg').textContent=T('ما انحفظ صوتك، جرّب مرة ثانية.','Your vote was not saved, please try again.')}finally{busy=false}};
+  lock.add(base);try{if(!uid){await siteEnter();uid=(await siteUser()).id}const on=likes.some(l=>l.a===id&&l.u===uid),k='likes/'+id+'_'+uid;const ot=id.endsWith('-d')?id.slice(0,-2):id+'-d';const W=[on?db.doc(k).delete():db.doc(k).set({a:id,at:Date.now()})];if(!on&&likes.some(l=>l.a===ot&&l.u===uid))W.push(db.doc('likes/'+ot+'_'+uid).delete());await Promise.all(W)}catch{$('imsg').textContent=T('ما انحفظ صوتك، جرّب مرة ثانية.','Your vote was not saved, please try again.')}finally{lock.delete(base)}};
 recap();form();
 claude.use('db').then(d=>{db=d;if(!d){list=[];cards();return}
   siteUser().then(u=>{uid=u?.id||'';cards()}).catch(()=>{});
@@ -76,5 +79,5 @@ claude.use('db').then(d=>{db=d;if(!d){list=[];cards();return}
   d.doc('site/ideas').onSnapshot(s=>{const v=s.exists?s.data():{};old=Array.isArray(v.l)?v.l:[];stat=v.s||{};merge()},()=>{});
   d.collection('gone').onSnapshot(s=>{gone=rows(s);merge()},()=>{});
   d.collection('ideas').onSnapshot(s=>{if(!s.docs.length&&s.metadata.fromCache)return;raw=rows(s);merge()},()=>{raw=[];merge()});
-  d.collection('likes').onSnapshot(s=>{likes=s.docs.map(x=>({a:x.data().a,u:x.id.slice(String(x.data().a).length+1)}));cards()},()=>{})});
+  d.collection('likes').onSnapshot(s=>{likes=s.docs.map(x=>({a:x.data().a,u:x.id.slice(String(x.data().a).length+1)}));hearts()},()=>{})});
 })();
