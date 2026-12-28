@@ -82,7 +82,7 @@ const sc={
   face(o,W/2,y+430,230);tx(o.n,W/2,y+855,124,{max:w-110});
   const row=(L,Y,z)=>L.forEach(([v,l],i)=>{const cw=(w-70)/L.length,X=W-M-35-cw*(i+.5);tx(v,X,Y,z,{max:cw-34});tx(l,X,Y+66,44,{w:700,c:o.c[0]})});
   const hh=o.w>=90,v=Math.round(hh?o.w/60:o.w);row(ME?[[nf(v),cn(v,hh?HR:MI)],[nf(o.st),o.st>=3&&o.st<=10?'بثوث':'بث'],[nf(o.m),cn(o.m,RS)]]:[[nf(v),cn(v,hh?HR:MI)],[nf(o.m),cn(o.m,RS)],[`${a.length}/${SD.length}`,'حضور']],y+1085,120);
-  const bh=180,Y=y+h-62-bh,two=ME&&o.t1.length&&(o.t2[0]||o.t0);if(two)[[o.t1[0],'الأول بالكتابة',W/2+230],[o.t2[0]||o.t0,o.t2[0]?'الأول بالتربص':'الأول بالحضور',W/2-230]].forEach(([p,l,X])=>{x.fillStyle='#ffffff1f';x.beginPath();x.roundRect(X-215,Y,430,bh,44);x.fill();tx(l,X,Y+62,34,{w:700,c:o.c[0]});tx(p.n,X,Y+bh-50,52,{max:370})});const bw=520;if(!two&&o.wd?.length){x.fillStyle='#ffffff1f';x.beginPath();x.roundRect(W/2-bw/2,Y,bw,bh,44);x.fill();tx('أكثر كلمة كتبتها',W/2,Y+62,34,{w:700,c:o.c[0]});tx(o.wd[0][0],W/2,Y+bh-46,64,{max:bw-90})}
+  const bh=180,Y=y+h-62-bh,T=ME?[[o.t3[0],'الأول بالتفاعل'],[o.t1[0],'الأول بالكتابة'],[o.t2[0],'الأول بالتربص']].filter(q=>q[0]):[],two=T.length,tw=two?(890-24*(two-1))/two:0;T.forEach(([p,l],n)=>{const X=W/2+445-tw/2-n*(tw+24);x.fillStyle='#ffffff1f';x.beginPath();x.roundRect(X-tw/2,Y,tw,bh,44);x.fill();tx(l,X,Y+62,34,{w:700,c:o.c[0],max:tw-36});tx(p.n,X,Y+bh-50,two>2?44:52,{max:tw-40})});const bw=520;if(!two&&o.wd?.length){x.fillStyle='#ffffff1f';x.beginPath();x.roundRect(W/2-bw/2,Y,bw,bh,44);x.fill();tx('أكثر كلمة كتبتها',W/2,Y+62,34,{w:700,c:o.c[0]});tx(o.wd[0][0],W/2,Y+bh-46,64,{max:bw-90})}
   x.restore()},
  top1(t,o){rank(t,'s4','#ffd0e2','#3a0838','أكثر خمسة كتبوا',o.t1,p=>num(p.m,RS))},
  top3(t,o){rank(t,'s2','#cfe6ff','#0a1a3f','أكثر ناس تفاعلوا',o.t3,p=>dur(p.a))},
@@ -92,7 +92,7 @@ const sc={
 function rank(t,k,c,sh,title,L,v){sky(k,t);petals(t,c,9);shade(sh,120,1800,'d9');shade(sh,300,1700,'99');up(title,W/2,430,92,t,.1,{max:940});
   L.forEach((p,i)=>{const e=eo((t-.55-(L.length-1-i)*.32)/.6);if(e<=0)return;const Y=600+i*212;x.save();x.globalAlpha*=e;x.translate((1-e)*-160,0);x.fillStyle=i?'#ffffff1c':'#ffffff38';x.beginPath();x.roundRect(80,Y-86,W-160,184,54);x.fill();if(!i){x.lineWidth=5;x.strokeStyle='#ffd76a';x.stroke()}
    face({im:p.im,l:[...p.n][0].toUpperCase(),c:i?[c,c,sh]:['#fff3cf','#ffc14d','#7a2a26']},W-190,Y+6,64);tx(''+(i+1),140,Y+34,78,{c:i?c:'#ffd76a',al:'left'});tx(p.n,W-280,Y-2,58,{al:'right',max:560});tx(v(p),W-280,Y+66,44,{al:'right',w:700,c,max:560});x.restore()})}
-const plan=o=>ME?['hi','time','chat',...(o.t1.length?['top1']:[]),...(o.t3.length?['top3']:[]),...(o.t2.length?['top2']:[]),'card']:['hi',...(SD.length?['moon']:[]),'time',...(o.m?['chat']:[]),...(o.wd?.length?['word']:[]),'card'];
+const plan=o=>ME?['hi','time','chat',...(o.t3.length?['top3']:[]),...(o.t1.length?['top1']:[]),...(o.t2.length?['top2']:[]),'card']:['hi',...(SD.length?['moon']:[]),'time',...(o.m?['chat']:[]),...(o.wd?.length?['word']:[]),'card'];
 let who=0,i=0,t0=0,held=0,off=0,P=[];const LEN=5.6;
 function size(){const r=$('stg').getBoundingClientRect(),q=Math.min(1080,Math.round(r.width*Math.min(devicePixelRatio||1,2.25)));cv.width=q;cv.height=Math.round(q*16/9)}
 function bars(){$('br').innerHTML=P.map(()=>'<i></i>').join('')}
@@ -135,12 +135,12 @@ async function owner(k){
   if(!s.exists&&!st.length)return gate(`ما فيه بث محسوب في ${MON} للحين.`);
   const M=Object.entries(s.exists?JSON.parse(s.data().j):{}).map(([l,p])=>({l,n:p.n||l,m:p.m||0,w:p.w||0,a:p.a||0,d:p.d||[]})).filter(p=>!BOTS.includes(p.l)&&!(!p.m&&SPY.includes(p.l))),top=(q,f)=>[...q].filter(f).slice(0,5);
   const ask={},find=l=>ask[l]??=/^\w{2,25}$/.test(l)?fetch('https://decapi.me/twitch/avatar/'+l,{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.text():'').then(t=>t.trim()).catch(()=>''):Promise.resolve(''); // supporters.json has pictures of the public top only
-  const face1=async p=>({...p,im:await pic(D.p?.[p.l]||D.p?.[p.n.toLowerCase()])||await pic(await find(p.l))}),t1=await Promise.all(top(M.slice().sort((a,b)=>b.m-a.m),p=>p.m).map(face1)),BW=M.slice().sort((a,b)=>b.w-a.w||b.m-a.m),t0=BW.find(p=>p.m&&p.w>=5),
-    t3=await Promise.all(top(M.slice().sort((a,b)=>b.a-a.a||b.m-a.m),p=>p.a).map(face1)),t2=await Promise.all(top(BW,p=>!p.m&&p.w>=5).map(face1)); // t2 sat in the chat and never wrote; the first of them is on the card, as the owner asked; t0 stands in when there is none
+  const face1=async p=>({...p,im:await pic(D.p?.[p.l]||D.p?.[p.n.toLowerCase()])||await pic(await find(p.l))}),t1=await Promise.all(top(M.slice().sort((a,b)=>b.m-a.m),p=>p.m).map(face1)),BW=M.slice().sort((a,b)=>b.w-a.w||b.m-a.m),
+    t3=await Promise.all(top(M.slice().sort((a,b)=>b.a-a.a||b.m-a.m),p=>p.a).map(face1)),t2=await Promise.all(top(BW,p=>!p.m&&p.w>=5).map(face1)); // t2 sat in the chat and never wrote; the first of each list is on the card, as the owner asked
   const days=new Set(M.flatMap(p=>p.d)),mins=st.reduce((a,q)=>a+q[1],0);SD=[];
   // days the bot saw but Twitch has no saved broadcast for: the total is then the longest stay in the chat (shown without a mark, as the owner asked), and the longest stream is the longest stay per day attended
   const got=new Set(st.map(q=>q[0])),lost=new Set([...days].map(d=>+String(d).slice(-2)).filter(d=>!got.has(d))),ap=!st.length||lost.size>0;
-  return{n:'lRayan77',l:'R',k:'s6',c:PAL[0][1],w:ap?Math.max(mins,...M.map(p=>p.w)):mins,st:st.length+lost.size||1,lg:Math.round(Math.max(0,...st.map(q=>q[1]),...(ap?M.map(p=>p.w/Math.max(1,p.d.length)):[]))),m:M.reduce((a,p)=>a+p.m,0),pp:M.filter(p=>p.m).length,t0,t1,t2,t3,miss:[],im:await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='icon.png'})}}
+  return{n:'lRayan77',l:'R',k:'s6',c:PAL[0][1],w:ap?Math.max(mins,...M.map(p=>p.w)):mins,st:st.length+lost.size||1,lg:Math.round(Math.max(0,...st.map(q=>q[1]),...(ap?M.map(p=>p.w/Math.max(1,p.d.length)):[]))),m:M.reduce((a,p)=>a+p.m,0),pp:M.filter(p=>p.m).length,t1,t2,t3,miss:[],im:await new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='icon.png'})}}
 const BOTS=['nightbot','streamelements','streamlabs','moobot','fossabot','wizebot','sery_bot','botrixoficial','soundalerts'];
 // accounts that sit in every chat on Twitch and are not people
 const SPY=['commanderroot','anotherttvviewer','lurxx','aliceydra','drapsnatt','tarsai','0ax2','blerp','kofistreambot','own3d','pokemoncommunitygame','frostytoolsdotcom','creatisbot','regressz','8hvdes','rogueg1rl','d0nk7','playwithviewersbot','tangiabot','dixperbro','streamstickers','overlayexpert'];
