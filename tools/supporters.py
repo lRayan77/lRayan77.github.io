@@ -59,6 +59,10 @@ def chat(get):
                 hit = [c['broadcaster_login'] for c in get('search/channels', {'query': n, 'first': 50})['data'] if c['display_name'].lower() == n]
                 l = hit[0] if len(hit) == 1 else ''
             if l: by.setdefault(l, set()).update({l, n})
+    try: vip = [x['mapValue']['fields']['n']['stringValue'].lower() for x in call(TOP.rsplit('/', 1)[0] + '/site/vip')['fields']['l']['arrayValue'].get('values', [])]
+    except Exception: vip = []  # no list yet
+    for i in range(0, len(vip), 100):
+        for x in get('users', {'login': vip[i:i + 100]})['data']: P[x['login']] = x['profile_image_url'].replace('-300x300', '-150x150')
     if by:
         for x in get('users', {'login': sorted(by)[:100]})['data']:
             for q in by.get(x['login'], ()): P[q] = x['profile_image_url'].replace('-300x300', '-150x150')
