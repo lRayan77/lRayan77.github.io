@@ -3,9 +3,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap">
 <style>
 *{box-sizing:border-box;margin:0}
-body{min-height:100dvh;background:#0b0820;color:#fff;font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;display:grid;place-content:center;justify-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));overflow-x:hidden}
+body{min-height:100dvh;background:#0b0820;color:#fff;font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;display:grid;place-content:center;justify-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom));overflow-x:hidden}
 .no{color:#ffdf9a;font-size:14px;text-align:center}
-#stg{position:relative;height:min(calc(100dvh - 118px),177.77vw - 36px,900px);aspect-ratio:9/16;border-radius:30px;overflow:hidden;box-shadow:0 20px 80px #000b;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stg{position:relative;height:min(calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),177.77vw - 14px);aspect-ratio:9/16;border-radius:30px;overflow:hidden;box-shadow:0 20px 80px #000b;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{width:100%;height:100%;display:block}
 #br{position:absolute;inset:14px 18px auto;display:flex;gap:5px;pointer-events:none}
 #br i{flex:1;height:4px;border-radius:9px;background:#ffffff47;overflow:hidden}#br i::after{content:"";display:block;height:100%;border-radius:9px;background:#fff;transform:scaleX(var(--p,0));transform-origin:right}
@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}.nv:focus-visi
 <span id="pi" aria-hidden="true"><svg class="ic pa" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14" stroke-width="3.400"/></svg></span>
 <div id="ac"><button id="go" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12v7.500h14V12"/></svg>شير</button><button id="ag" type="button" aria-label="أعد من الأول"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5"/></svg></button></div>
 <div id="sh" role="dialog" aria-label="شير الريكاب"><div><button class="x0" id="xs" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.700 3h3.300l-7.200 8.200L22.300 21h-6.600l-5.200-6.300L4.600 21H1.300l7.700-8.800L.9 3h6.800l4.700 5.700zM16.500 19.100h1.800L6.900 4.800H5z"/></svg>شير في X</button><button id="sv" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.500V15M7.500 10.500L12 15l4.500-4.500M5 16v4h14v-4"/></svg>احفظ الصورة</button><button id="cx" type="button">إغلاق</button><p id="st" role="status" class="no"></p></div></div></div>
-<script>window.SITE_ADMIN=location.search==="?me"</script><script src="fb.js?v=53bf893e"></script><script src="tw.js"></script>
+<script>window.SITE_ADMIN=new URLSearchParams(location.search).has('me')</script><script src="fb.js?v=53bf893e"></script><script src="tw.js"></script>
 <script>
 const W=1080,H=1920,$=i=>document.getElementById(i),cv=$('c'),A='Alexandria, Tahoma, sans-serif',B='"IBM Plex Sans Arabic", Tahoma, sans-serif';
 const ME=window.SITE_ADMIN,MN='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' '),PAL=[['s6',['#fff3cf','#ffc14d','#7a2a26']],['s5',['#f3e8ff','#c39bff','#321a7a']],['s2',['#e4f3ff','#79b4ff','#0f2358']]];
