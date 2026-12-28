@@ -148,7 +148,7 @@ let on=false;
 async function start(){
   const k=month();MON=MN[+k.slice(5)-1]+' '+k.slice(0,4);NOWM=k===key(now);$('nt').textContent='';
   try{const o=await(ME?owner(k):viewer(k));if(!o)return;O=o}catch{return gate('ما قدرنا نحمّل الريكاب. حدّث الصفحة وجرّب.')}
-  $('nt').textContent=NOWM?`${MON.split(' ')[0]} للحين ما خلص، والأرقام تزيد مع كل بث`:'';P=plan(O);
+  P=plan(O);
   await Promise.all([...['s1','s2','s3','s4','s5','s6','s7','moon'].map(k=>I[k]||load(k,`rc/${k}.webp`)),...['800 40px Alexandria','700 40px Alexandria'].map(f=>document.fonts.load(f,'ريكاب abc 123').catch(()=>{}))]);
   $('gt').hidden=true;$('stg').hidden=false;size();bars();go(0);if(!on){on=true;requestAnimationFrame(loop)}}
 addEventListener('hashchange',start);start();
