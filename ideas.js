@@ -1,7 +1,7 @@
 // The monthly recap card and the ideas board. Both use the visitor's Twitch name (tw.js).
 (()=>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),V=$('v-ideas'),RB=$('rl2');if(!V||!RB)return;
-const EN=document.documentElement.lang==='en',T=(a,e)=>EN?e:a,PAGE=location.pathname.split('/').pop();
+const EN=document.documentElement.lang==='en',T=(a,e)=>EN?e:a,PAGE=location.pathname.split('/').pop()||'index.html';
 const MN=EN?'January February March April May June July August September October November December'.split(' '):'يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' ');
 const CT={ev:T('فعالية','Event'),gm:T('لعبة','Game'),mv:T('فلم أو مسلسل','Movie or show'),st:T('اقتراحات الموقع','Site suggestions'),ot:T('غيرها','Other')},ST={new:'',plan:T('بنسويها','Planned'),done:T('سويناها','Done')};
 const TWI='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4.300 2L2.500 6.500v13H7V22h3l2.500-2.500h3.800L21.500 14V2zm15.200 11l-3 3h-4.300l-2.500 2.500V16H6V4h13.500zM15.500 7h2v5h-2zM10.500 7h2v5h-2z"/></svg>',BULB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.700 10.700c.8.7 1.200 1.500 1.200 2.300h5c0-.8.4-1.600 1.200-2.300A6 6 0 0 0 12 3z"/></svg>';
