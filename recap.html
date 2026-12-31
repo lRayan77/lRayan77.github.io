@@ -128,7 +128,7 @@ const pic=async u=>{if(!/^https:\/\/static-cdn\.jtvnw\.net\//.test(u||''))return
 const now=new Date(Date.now()-216e5),key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 const month=()=>{const h=location.hash.slice(1);return /^20\d\d-(0[1-9]|1[0-2])$/.test(h)?h:ME?key(now):ended()[0]||FIRST};
 async function viewer(k){
-  if(!ended().includes(k)){const n=+k.slice(5);return gate(k<FIRST?'أول ريكاب بيكون لشهر يناير 2027، وينزل 1 فبراير.':`ريكاب ${MON} ينزل 1 ${MN[n%12]}، أول ما يخلص الشهر.`)}
+  if(!ended().includes(k))return gate(k<FIRST?'أول ريكاب بيكون لشهر يناير، وينزل نهاية الشهر.':`ريكاب ${MON} ينزل نهاية الشهر.`)
   const m=TW.me();if(!m){gate('عشان نطلع لك ريكابك، لازم تدخل بحسابك في تويتش.','دخول بتويتش',()=>TW.login('recap.html#'+k).catch(e=>gate(e.message||'ما ضبط الدخول، جرّب مرة ثانية.')));return}
   const db=await claude.use('db');if(!db)return gate('ما قدرنا نوصل للموقع. حدّث الصفحة.');
   let s=await db.doc(`img/r_${k}_${m.i}`).get();if(!s.exists&&/^\w+$/.test(m.n))s=await db.doc(`img/r_${k}_l_${m.n.toLowerCase()}`).get();
