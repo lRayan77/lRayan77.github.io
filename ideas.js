@@ -28,9 +28,13 @@ const user=m=>`<div class="iu">${pic(m.p,m.n)}<b dir="auto">${esc(m.n)}</b><butt
 const leave=()=>{TW.out();recap();form();cards()};
 // ---- recap ----
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+// followers get a month's recap once it is over (6:00 on the 1st in Riyadh), and the first one is January 2027
+const FIRST='2027-01',ended=()=>{const L=[],d=new Date(Date.now()-108e5);d.setUTCDate(1);for(;;){d.setUTCMonth(d.getUTCMonth()-1);const k=d.toISOString().slice(0,7);if(k<FIRST)return L;L.push(k)}};
 function recap(){
-  const m=TW.me(),n=new Date(Date.now()-216e5),ks=[];for(let d=new Date(n.getFullYear(),n.getMonth(),1);key(d)>='2026-12';d.setMonth(d.getMonth()-1))ks.push(key(d)); // newest first, so the current month is the one chosen
+  const m=TW.me(),n=new Date(Date.now()-216e5),ks=[];for(let d=new Date(n.getFullYear(),n.getMonth(),1);key(d)>='2026-12';d.setMonth(d.getMonth()-1))ks.push(key(d)); // newest first; the owner's list starts from the current month
   const own=m&&m.n.toLowerCase()==='lrayan77'; // his channel recap; recap.html?me still asks for the owner's Google account
+  if(!own){ks.splice(0,ks.length,...ended());
+    if(!ks.length){RB.innerHTML=`<div class="rsoon"><b>${T('قريبًا أول ريكاب','First recap soon')}</b><span>${T('ينزل 1 فبراير 2027','Out February 1, 2027')}</span><p>${T('أول ريكاب لشهر يناير: ساعاتك ورسايلك وحضورك وأكثر كلمة كتبتها.','It covers January: your hours, messages, attendance and most used word.')}</p></div>`;return}}
   RB.innerHTML=`<div class="rsoon"><b>${own?T('ريكاب قناتك','Your channel recap'):T('ريكابك مع البث','Your stream recap')}</b>${m?user(m):''}<p>${own?T('ساعات بثك وعدد بثوثك وأكثر ناس تفاعلوا وكتبوا وتربصوا. ما يطلع إلا لك.','Your hours, streams, top engaged people, chatters and lurkers. Only you can see it.'):m?T('اختر الشهر وشف ساعاتك ورسايلك وحضورك وأكثر كلمة كتبتها.','Pick a month to see your hours, messages, attendance and most used word.'):T('ادخل بحسابك في تويتش، ويطلع لك شهرك معنا: ساعاتك ورسايلك وحضورك وأكثر كلمة كتبتها.','Sign in with Twitch to see your month with us: hours, messages, attendance and most used word.')}</p>${m?`<div class="rms"><select id="rmo" aria-label="${T('اختر الشهر','Pick a month')}">${ks.map(k=>`<option value="${k}">${MN[+k.slice(5)-1]} ${k.slice(0,4)}</option>`).join('')}</select><a class="rmb" id="rgo">${T('شف الريكاب','See the recap')}</a></div>`:btn('rin',T('دخول بتويتش','Sign in with Twitch'))}<p class="hint" id="rmsg" role="status">${m?'':T('ناخذ اسمك وصورتك بس، وما نقدر نسوي شيء بحسابك.','We only get your name and picture, and cannot do anything with your account.')}</p></div>`;
   const sl=$('rmo');if(sl)(sl.onchange=()=>{$('rgo').href=`recap.html${own?'?me':''}#${sl.value}`})();const b=$('rin');if(b)b.onclick=signin(PAGE+'#recap',$('rmsg'));const o=RB.querySelector('.iout');if(o)o.onclick=leave;
 }

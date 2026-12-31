@@ -96,9 +96,10 @@ function rank(t,k,c,sh,title,L,v){sky(k,t);petals(t,c,9);shade(sh,120,1800,'d9')
   L.forEach((p,i)=>{const e=eo((t-.55-(L.length-1-i)*.32)/.6);if(e<=0)return;const Y=600+i*212;x.save();x.globalAlpha*=e;x.translate((1-e)*-160,0);x.fillStyle=i?'#ffffff1c':'#ffffff38';x.beginPath();x.roundRect(80,Y-86,W-160,184,54);x.fill();if(!i){x.lineWidth=5;x.strokeStyle='#ffd76a';x.stroke()}
    face({im:p.im,l:[...p.n][0].toUpperCase(),c:i?[c,c,sh]:['#fff3cf','#ffc14d','#7a2a26']},W-190,Y+6,64);tx(''+(i+1),140,Y+34,78,{c:i?c:'#ffd76a',al:'left'});tx(p.n,W-280,Y-2,58,{al:'right',max:560});tx(v(p),W-280,Y+66,44,{al:'right',w:700,c,max:560});x.restore()})}
 const plan=o=>ME?['hi','time','chat',...(o.t3.length?['top3']:[]),...(o.t1.length?['top1']:[]),...(o.t2.length?['top2']:[]),'card']:['hi',...(SD.length?['moon']:[]),'time',...(o.m?['chat']:[]),...(o.wd?.length?['word']:[]),'card'];
-// every month since the count began, newest first; the page opens on the current one
-const MO=[...document.querySelectorAll('.mo')],months=()=>{const L=[];for(let d=new Date(now.getFullYear(),now.getMonth(),1);key(d)>='2026-12';d.setMonth(d.getMonth()-1))L.push(key(d));return L};
-const fillM=k=>MO.forEach(m=>{const L=months();if(!L.includes(k))L.push(k);m.innerHTML=L.map(q=>`<option value="${q}">${MN[+q.slice(5)-1]} ${q.slice(0,4)}</option>`).join('');m.value=k});
+// followers get a month once it is over (6:00 on the 1st in Riyadh), starting with January 2027; the owner sees every month since the count began
+const FIRST='2027-01',ended=()=>{const L=[],d=new Date(Date.now()-108e5);d.setUTCDate(1);for(;;){d.setUTCMonth(d.getUTCMonth()-1);const k=d.toISOString().slice(0,7);if(k<FIRST)return L;L.push(k)}};
+const MO=[...document.querySelectorAll('.mo')],months=()=>{const L=[];if(!ME)return ended();for(let d=new Date(now.getFullYear(),now.getMonth(),1);key(d)>='2026-12';d.setMonth(d.getMonth()-1))L.push(key(d));return L};
+const fillM=k=>MO.forEach(m=>{const L=months();if(ME&&!L.includes(k))L.push(k);m.innerHTML=L.map(q=>`<option value="${q}">${MN[+q.slice(5)-1]} ${q.slice(0,4)}</option>`).join('');m.value=k});
 MO.forEach(m=>{m.onfocus=()=>held=1;m.onblur=()=>held=0;m.onchange=()=>{held=0;m.blur();location.hash=m.value}});
 let who=0,i=0,t0=0,held=0,off=0,P=[];const LEN=5.6;
 function size(){const r=$('stg').getBoundingClientRect(),q=Math.min(1080,Math.round(r.width*Math.min(devicePixelRatio||1,2.25)));cv.width=q;cv.height=Math.round(q*16/9)}
@@ -121,12 +122,13 @@ const TX=()=>(ME?`ريكاب قناتي لشهر ${MON}`:`ريكابي لشهر 
 $('sv').onclick=async()=>{if(!F9)return say('لحظة، الصورة تجهز');if(phone())try{await navigator.share({files:[F9]});return}catch(e){if(e.name==='AbortError')return}down();say('نزلت الصورة ✓')};
 $('xs').onclick=async()=>{if(!F9)return say('لحظة، الصورة تجهز');if(phone())try{await navigator.share({files:[F9],text:TX()});return}catch(e){if(e.name==='AbortError')return}
   let ok=0;try{await navigator.clipboard.write([new ClipboardItem({'image/png':F9})]);ok=1}catch{down()}window.open('https://x.com/intent/post?text='+encodeURIComponent(TX()),'_blank','noopener');say(ok?'انتسخت الصورة، الصقها بالتغريدة (Ctrl+V)':'نزلت الصورة، أرفقها بالتغريدة')};
-const gate=(m,b,f)=>{$('gt').hidden=false;$('stg').hidden=true;$('gm').textContent=m;$('gb').hidden=!b;$('gb').textContent=b||'';$('gb').onclick=f||null;MO[0].hidden=false;$('gh').hidden=false;$('gh').href=ME?'admin.html':'try.html#recap'};
+const gate=(m,b,f)=>{$('gt').hidden=false;$('stg').hidden=true;$('gm').textContent=m;$('gb').hidden=!b;$('gb').textContent=b||'';$('gb').onclick=f||null;MO[0].hidden=!MO[0].options.length;$('gh').hidden=false;$('gh').href=ME?'admin.html':'try.html#recap'};
 // a picture must come through fetch, or the finished card could not be saved
 const pic=async u=>{if(!/^https:\/\/static-cdn\.jtvnw\.net\//.test(u||''))return null;try{return await createImageBitmap(await(await fetch(u)).blob())}catch{return null}};
 const now=new Date(Date.now()-216e5),key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-const month=()=>{const h=location.hash.slice(1);return /^20\d\d-(0[1-9]|1[0-2])$/.test(h)?h:key(now)};
+const month=()=>{const h=location.hash.slice(1);return /^20\d\d-(0[1-9]|1[0-2])$/.test(h)?h:ME?key(now):ended()[0]||FIRST};
 async function viewer(k){
+  if(!ended().includes(k)){const n=+k.slice(5);return gate(k<FIRST?'أول ريكاب بيكون لشهر يناير 2027، وينزل 1 فبراير.':`ريكاب ${MON} ينزل 1 ${MN[n%12]}، أول ما يخلص الشهر.`)}
   const m=TW.me();if(!m){gate('عشان نطلع لك ريكابك، لازم تدخل بحسابك في تويتش.','دخول بتويتش',()=>TW.login('recap.html#'+k).catch(e=>gate(e.message||'ما ضبط الدخول، جرّب مرة ثانية.')));return}
   const db=await claude.use('db');if(!db)return gate('ما قدرنا نوصل للموقع. حدّث الصفحة.');
   let s=await db.doc(`img/r_${k}_${m.i}`).get();if(!s.exists&&/^\w+$/.test(m.n))s=await db.doc(`img/r_${k}_l_${m.n.toLowerCase()}`).get();
