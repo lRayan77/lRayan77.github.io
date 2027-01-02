@@ -107,7 +107,7 @@ const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??f}catch{re
 const SUB=NAME(new URLSearchParams(location.search).get('c'));
 let FIRST=SUB;if(!FIRST)try{FIRST=NAME(localStorage.getItem(KEY+'last'))}catch{}FIRST||='lrayan77';
 // the account, the key and the personality are shared; everything else belongs to one channel
-const SHARED=['cid','token','user','tat','state','key','per','nick'],pick=(o,f)=>Object.fromEntries(Object.entries(o).filter(([k])=>f(k)));
+const SHARED=['cid','token','user','tat','state','key','kat','per','nick'],pick=(o,f)=>Object.fromEntries(Object.entries(o).filter(([k])=>f(k)));
 const B=(()=>{const d={cid:'',token:'',user:'',on:false,wel:true,rep:false,ev:20,et:'',cmds:[],autoOn:true,auto:[
   {w:'السلام عليكم، سلام عليكم',r:'وعليكم السلام ورحمة الله يا {الاسم}، حياك الله|وعليكم السلام {الاسم}، نورت البث|وعليكم السلام والرحمة، هلا {الاسم}'},
   {w:'برب، brb',r:'خذ راحتك {الاسم}، ننتظرك|لا تطول علينا {الاسم}|تمام {الاسم}، مكانك محفوظ'},
@@ -215,7 +215,9 @@ function draw(){
 // hold: another device is already talking, so this one only counts and two bots never answer the same person
 let hold=false,linked=false,bw=null,bre=0,bwait=2000,ok=false,Q=[],sent=[],cool={},lastRep=Date.now(),lines=0,said=[],recent=[],fresh=0,lastJoin=Date.now();
 const with_={},note=(n,t)=>{recent.push(n+': '+t.replace(/\s+/g,' ').slice(0,300));recent=recent.slice(-20);fresh++};
-const saveB=()=>{put('bot',pick(B,k=>SHARED.includes(k)));put('bot:'+ch,pick(B,k=>!SHARED.includes(k)))};
+// a tab that slept through a change (an iPad freezes tabs in the background) must not write its old key or account over the newer ones
+const kat=o=>o.kat||(o.key?1:0),newer=()=>{const g=get('bot',{});if(kat(g)>kat(B)){B.key=g.key;B.kat=kat(g);if(B.key)B.ai=true}if((g.tat||0)>(B.tat||0))Object.assign(B,{token:g.token,user:g.user,cid:g.cid,tat:g.tat})};
+const saveB=()=>{newer();put('bot',pick(B,k=>SHARED.includes(k)));put('bot:'+ch,pick(B,k=>!SHARED.includes(k)))};
 // another channel's frame changed the account or the key
 addEventListener('storage',e=>{if(e.key!==KEY+'bot')return;const g=get('bot',{}),t=B.token,k=B.key;Object.assign(B,pick(g,k=>SHARED.includes(k)));
   $('ap').value=B.per;$('nk').value=B.nick;if(B.token!==t){B.on=!!B.token;bot()}if(B.key!==k){if(B.key&&SUB){B.ai=true;$('aon').checked=true}aready()}});
@@ -350,8 +352,8 @@ $('mix').checked=B.mix;$('hi').checked=B.hi;$('hi').onchange=()=>{B.hi=$('hi').c
 $('aon').checked=B.ai;$('ap').value=B.per;$('ai').value=B.info;aready();
 $('aon').onchange=()=>{B.ai=$('aon').checked;saveB();aready()};
 $('ap').oninput=()=>{B.per=$('ap').value;saveB()};$('ai').oninput=()=>{B.info=$('ai').value;saveB()};
-$('asv').onclick=()=>{const k=$('ak').value.trim();$('ak').value='';if(!/^sk-ant-[\w-]{20,}$/.test(k)){ast('bad','هذا مو مفتاح Claude. لازم يبدأ بـ sk-ant-');return}B.key=k;B.ai=true;$('aon').checked=true;saveB();aready()};
-$('adel').onclick=()=>{B.key='';B.ai=false;$('aon').checked=false;saveB();aready()};
+$('asv').onclick=()=>{const k=$('ak').value.trim();$('ak').value='';if(!/^sk-ant-[\w-]{20,}$/.test(k)){ast('bad','هذا مو مفتاح Claude. لازم يبدأ بـ sk-ant-');return}B.key=k;B.kat=Date.now();B.ai=true;$('aon').checked=true;saveB();aready();cloud.key?.()};
+$('adel').onclick=()=>{B.key='';B.kat=Date.now();cloud.key?.();B.ai=false;$('aon').checked=false;saveB();aready()};
 $('atf').onsubmit=async e=>{e.preventDefault();const q=$('at').value.trim();if(!q)return;if(!B.key){ast('bad','احفظ المفتاح أول.');return}
   $('ar').textContent='يفكر…';try{$('ar').textContent=(await ask(ch,q,ch))||'اختار ما يرد على هذا.';aready()}catch(x){$('ar').textContent='';ast('bad',x.message)}};
 // ---------- greetings, brb, back ----------
@@ -463,7 +465,6 @@ $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)retur
     dirty=true;save();periods();draw();$('ms').textContent='رجعت النسخة.'}catch{$('ms').textContent='هذا مو ملف نسخة احتياطية.'}};
 addEventListener('pagehide',save);
 // ---------- the bot's account and settings, kept in the site's database where only the owner can read them, so any device he signs in on is ready ----------
-// the Claude key is not part of it; it stays on the device it was typed on
 async function cloud(){
   if(!HOST||SUB)return;
   const SET=['only','nick','per','info','wel','rep','ev','et','cmds','autoOn','auto','mix','hi'],cfg=()=>JSON.stringify(pick(B,k=>SET.includes(k)));
@@ -479,6 +480,10 @@ async function cloud(){
   cloud.take=async()=>{try{await T.set({id:DEV,at:Date.now()})}catch{}hold=false;bot()};
   const link=d=>{if((d.tat||0)>(B.tat||0)){Object.assign(B,{cid:d.cid||B.cid,token:d.token,user:d.user,tat:d.tat,on:!!d.token});saveB();$('cid').value=B.cid;$('setup').open=!B.token;return true}};
   const l=await L.get();if(l.exists&&link(l.data()));else if(B.token&&(!l.exists||(B.tat||1)>(l.data().tat||0)))cloud.up();
+  const K=db.doc('bot/key'),key=d=>{if((d.kat||0)>kat(B)){B.key=d.key||'';B.kat=d.kat;B.ai=!!B.key;saveB();$('aon').checked=B.ai;aready()}};
+  cloud.key=()=>K.set({key:B.key,kat:kat(B)}).catch(()=>ast('bad','المفتاح انحفظ بهالجهاز بس. حدّث الصفحة.'));
+  const k0=await K.get();if(k0.exists)key(k0.data());if(kat(B)>(k0.exists?k0.data().kat||0:0))cloud.key();
+  K.onSnapshot(s=>{if(s.exists)key(s.data())},()=>{});
   const c=await S.get();let at=get('sat',0),last=cfg();
   if(c.exists&&c.data().at>at){try{Object.assign(B,pick(JSON.parse(c.data().j),k=>SET.includes(k)));saveB();put('sat',c.data().at);last=cfg();fill()}catch{}}else if(!c.exists||c.data().j!==last&&at)last='';
   setInterval(()=>{const j=cfg();if(j===last)return;last=j;const n=Date.now();put('sat',n);S.set({j,at:n}).catch(()=>{last=''})},5000);
