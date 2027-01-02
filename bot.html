@@ -65,7 +65,7 @@ th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);whi
 <details id="setup"><summary>ربط حساب البوت (مرة وحدة)</summary>
 <ol><li>افتح <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">تطبيقك في تويتش</a> واضغط Manage.</li>
 <li>في OAuth Redirect URLs أضف <code>https://lrayan77.github.io/bot.html</code> واضغط Add ثم Save.</li>
-<li>انسخ Client ID من نفس الصفحة وحطه هنا:<label class="f">Client ID<input id="cid" dir="ltr" autocomplete="off" spellcheck="false"></label></li>
+<li>الـClient ID ينحط لحاله. لو فاضي انسخه من نفس الصفحة:<label class="f">Client ID<input id="cid" dir="ltr" autocomplete="off" spellcheck="false"></label></li>
 <li><button type="button" class="go" id="auth">اربط البوت</button> وادخل بحساب البوت ووافق، ويرجعك هنا لحاله.</li></ol>
 <div hidden><input id="tok" type="password"><input id="bu"><button type="button" id="link"></button></div></details>
 <h3>أوامر الشات</h3><p><b>!تفاعلي</b> يرد عليه بترتيبه، و<b>!حضوري</b> كم حضر، و<b>!توب</b> أفضل 3 بالشهر.</p>
@@ -376,6 +376,8 @@ async function back(){
     B.token=t;B.user=u.login;B.on=true;B.state='';saveB();$('bu').value=u.login;$('setup').open=false;bot()}
   catch{bst('bad','ما قدرنا نربط الحساب. جرّب مرة ثانية.')}
 }
+// the app's public number is already known to the site, so nobody has to copy it
+if(HOST&&!B.cid)fetch('https://raw.githubusercontent.com/lRayan77/lrayan77.github.io/data/supporters.json').then(r=>r.json()).then(d=>{if(!$('cid').value&&/^\w{20,40}$/.test(d.cid||''))$('cid').value=d.cid}).catch(()=>{});
 $('auth').onclick=()=>{
   const c=$('cid').value.trim();if(!/^[a-z0-9]{20,40}$/i.test(c)){bst('bad','انسخ Client ID من صفحة تويتش أول.');return}
   B.cid=c;B.state=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');saveB();
