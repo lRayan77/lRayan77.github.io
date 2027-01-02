@@ -248,7 +248,9 @@ setInterval(()=>{
   else if(n-lastRep>=Math.max(1,B.ev)*6e4&&lines>=2&&say(B.et)){lastRep=n;lines=0}
 },1500);
 const board=(k=cur())=>Object.entries(D.months[k]||{}).filter(([l])=>!skip(l)).map(([id,u])=>({id,...u})).sort((x,y)=>y.a-x.a||(y.w||0)-(x.w||0)||y.m-x.m);
-const names=()=>String(B.nick||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+// the other ways people write her name
+const JM=['جمانة','جمانا','جومانة','جومانا','joumana','1joumana','jumana','jomana','joumanah','jumanah','jomanah','gomana','jomana'];
+const names=()=>[...String(B.nick||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean),...(B.user==='1joumana'?JM:[])];
 function talk(login,tags,text){
   const plain=text.replace(/^@\S+\s+/,'').trim();
   if(BOTS.includes(login)||login===B.user&&(login!==ch||said.includes(plain)))return;
