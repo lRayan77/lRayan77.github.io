@@ -379,7 +379,7 @@ async function back(){
   catch{bst('bad','ما قدرنا نربط الحساب. جرّب مرة ثانية.')}
 }
 // the app's public number is already known to the site, so nobody has to copy it
-if(HOST&&!B.cid)fetch('https://raw.githubusercontent.com/lRayan77/lrayan77.github.io/data/supporters.json').then(r=>r.json()).then(d=>{if(!$('cid').value&&/^\w{20,40}$/.test(d.cid||''))$('cid').value=d.cid}).catch(()=>{});
+if(HOST&&!/^[a-z0-9]{20,40}$/.test($('cid').value.trim()))$('cid').value='3hesfo9nwa44y20yh5plv18mi3jdt6';
 $('auth').onclick=()=>{
   const c=$('cid').value.trim();if(!/^[a-z0-9]{20,40}$/i.test(c)){bst('bad','انسخ Client ID من صفحة تويتش أول.');return}
   B.cid=c;B.state=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');saveB();
