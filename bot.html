@@ -234,10 +234,14 @@ function bot(){
   s.onclose=()=>{clearInterval(w);ok=false;if(dead||!B.on)return;bst('bad','انقطع البوت، يحاول يرجع…');bre=setTimeout(bot,bwait);bwait=Math.min(bwait*2,60000)};
 }
 // a leading / . or ! could run a chat command, so it is removed from everything the bot says
-const say=(t,id,star)=>{t=String(t).replace(/[\r\n]+/g,' ').replace(/^[\s\/.!]+/,'').slice(0,450);if(!ok||!t||!star&&Q.length>8)return false;Q.push([t,id]);return true};
-setInterval(()=>{
+const say=(t,id,star)=>{t=String(t).replace(/[\r\n]+/g,' ').replace(/^[\s\/.!]+/,'').slice(0,450);if(!ok||!t||!star&&Q.length>8)return false;Q.push([t,id]);pump();return true};
+// sent the moment it is ready: a browser slows timers down in a tab that is not on screen, so the timer only carries what had to wait
+function pump(){
   const n=Date.now();sent=sent.filter(t=>n-t<3e4);
-  if(ok&&Q.length&&sent.length<Math.max(3,Math.floor(18/(get('chs',[]).length+1)))&&bw?.readyState===1){const[t,id]=Q.shift();sent.push(n);said.push(t.trim());said=said.slice(-20);bw.send((id?'@reply-parent-msg-id='+id+' ':'')+'PRIVMSG #'+ch+' :'+t)}
+  while(ok&&Q.length&&sent.length<Math.max(3,Math.floor(18/(get('chs',[]).length+1)))&&bw?.readyState===1){const[t,id]=Q.shift();sent.push(n);said.push(t.trim());said=said.slice(-20);bw.send((id?'@reply-parent-msg-id='+id+' ':'')+'PRIVMSG #'+ch+' :'+t)}
+}
+setInterval(()=>{
+  const n=Date.now();pump();
   if(!B.rep||!B.et)lastRep=n;
   // repeat only when people have written since the last time
   else if(n-lastRep>=Math.max(1,B.ev)*6e4&&lines>=2&&say(B.et)){lastRep=n;lines=0}
@@ -313,7 +317,7 @@ ${B.info||'لا يوجد'}
   const c=new AbortController(),to=setTimeout(()=>c.abort(),30000);
   try{
     const f=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:c.signal,headers:{'content-type':'application/json','x-api-key':B.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1500,output_config:{effort:'low'},system:sys,messages:[{role:'user',content:`آخر رسائل الشات:\n${recent.join('\n')||'لا يوجد'}\n\n`+(q===null?'لم يكلمك أحد مباشرة. إذا عندك تعليق خفيف يناسب السالفة قله للجميع، وإذا ما يناسب تدخل رد SKIP.':`رد الآن على ${name}، قال: ${q.slice(0,300)}${called?'':'\nلم ينادك باسمك هذه المرة. إذا كان كلامه موجها لغيرك أو ما يحتاج رد، رد SKIP.'}`)}]})});
+      body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:400,thinking:{type:'disabled'},output_config:{effort:'low'},system:sys,messages:[{role:'user',content:`آخر رسائل الشات:\n${recent.join('\n')||'لا يوجد'}\n\n`+(q===null?'لم يكلمك أحد مباشرة. إذا عندك تعليق خفيف يناسب السالفة قله للجميع، وإذا ما يناسب تدخل رد SKIP.':`رد الآن على ${name}، قال: ${q.slice(0,300)}${called?'':'\nلم ينادك باسمك هذه المرة. إذا كان كلامه موجها لغيرك أو ما يحتاج رد، رد SKIP.'}`)}]})});
     const j=await f.json().catch(()=>({}));
     if(!f.ok){const m=String(j.error?.message||'');throw new Error(f.status===401?'المفتاح غلط أو ملغي.':/credit|billing/i.test(m)||f.status===402?'الرصيد خلص. اشحنه من صفحة Claude Console.':f.status===429?'وصلت حد الاستخدام، انتظر شوي.':f.status>=500?'خدمة Claude مشغولة، جرّب بعد شوي.':'خطأ '+f.status+': '+m.slice(0,140))}
     let a=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(' ').replace(/\s+/g,' ').trim();
@@ -327,7 +331,7 @@ ${B.info||'لا يوجد'}
 async function askChat(login,name,q,id,called,star=false){
   const n=Date.now(),d=day(n);
   if(q!==null&&!q){if(n-(cool[login]||0)>1e4){cool[login]=n;say('سمّ، وش بغيت؟',id);with_[login]=n}return}
-  if(!star&&(n-(acool[login]||0)<6e3||abusy>=15))return;
+  if(!star&&(n-(acool[login]||0)<2500||abusy>=15))return;
   acool[login]=n;abusy++;B.un=used()+1;saveB()
   try{const a=await ask(name,q,login,called);if(a&&say(a,id,star)){note(names()[0]||B.user,a);fresh=0;lastJoin=Date.now();if(q!==null)with_[login]=Date.now()}aready()}catch(e){ast('bad',e.message)}finally{abusy--}
 }
