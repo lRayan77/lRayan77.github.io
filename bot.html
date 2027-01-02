@@ -58,10 +58,10 @@ th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);whi
 <div id="top"></div>
 <div class="scroll"><table><thead><tr><th>#</th><th>الاسم</th><th>دقايق الحضور</th><th>دقايق التفاعل</th><th>الرسائل</th><th>أيام الحضور</th><th>آخر رسالة</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <p id="em" class="note" hidden></p>
-<div class="row"><button class="go" id="site">انسخ للموقع</button><span id="ss" role="status"></span><button class="go" id="sl" hidden>سجّل دخولك عشان يتحدث الموقع</button><button id="cp">انسخ أفضل 10</button><button id="ex">احفظ نسخة احتياطية</button><button id="im">استرجع نسخة</button><input id="fi" type="file" accept=".json" hidden><button id="un" hidden>رجّع المخفيين</button><span id="ms" role="status"></span></div>
+<div class="row"><button class="go" id="site">انسخ للموقع</button><span id="ss" role="status"></span><button class="go" id="sl" hidden>سجّل دخولك عشان يتحدث الموقع وينحفظ ربط البوت</button><button id="cp">انسخ أفضل 10</button><button id="ex">احفظ نسخة احتياطية</button><button id="im">استرجع نسخة</button><input id="fi" type="file" accept=".json" hidden><button id="un" hidden>رجّع المخفيين</button><span id="ms" role="status"></span></div>
 <p class="note">دقايق التفاعل: كم دقيقة مختلفة كتب فيها الشخص، فاللي يكرر رسايل بنفس الدقيقة تنحسب له مرة وحدة. دقايق الحضور: كم دقيقة كان اسمه موجود بقائمة الشات، حتى لو ما كتب شي. اللي يتفرج بدون تسجيل دخول ما يظهر أبد.</p>
 <section id="bot"><h2>البوت يتكلم</h2>
-<div class="row"><i class="dot" id="bd"></i><span id="bs" role="status">مو متصل</span><button id="off" hidden>وقّف البوت</button><button id="out" hidden>احذف التوكن من الجهاز</button></div>
+<div class="row"><i class="dot" id="bd"></i><span id="bs" role="status">مو متصل</span><button class="go" id="here" hidden>شغّل البوت من هنا</button><button id="off" hidden>وقّف البوت</button><button id="out" hidden>افصل الحساب من كل الأجهزة</button></div>
 <details id="setup"><summary>ربط حساب البوت (مرة وحدة)</summary>
 <ol><li>افتح <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">تطبيقك في تويتش</a> واضغط Manage.</li>
 <li>في OAuth Redirect URLs أضف <code>https://lrayan77.github.io/bot.html</code> واضغط Add ثم Save.</li>
@@ -105,7 +105,7 @@ const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??f}catch{re
 const SUB=NAME(new URLSearchParams(location.search).get('c'));
 let FIRST=SUB;if(!FIRST)try{FIRST=NAME(localStorage.getItem(KEY+'last'))}catch{}FIRST||='lrayan77';
 // the account, the key and the personality are shared; everything else belongs to one channel
-const SHARED=['cid','token','user','state','key','per','nick'],pick=(o,f)=>Object.fromEntries(Object.entries(o).filter(([k])=>f(k)));
+const SHARED=['cid','token','user','tat','state','key','per','nick'],pick=(o,f)=>Object.fromEntries(Object.entries(o).filter(([k])=>f(k)));
 const B=(()=>{const d={cid:'',token:'',user:'',on:false,wel:true,rep:false,ev:20,et:'',cmds:[],autoOn:true,auto:[
   {w:'السلام عليكم، سلام عليكم',r:'وعليكم السلام ورحمة الله يا {الاسم}، حياك الله|وعليكم السلام {الاسم}، نورت البث|وعليكم السلام والرحمة، هلا {الاسم}'},
   {w:'برب، brb',r:'خذ راحتك {الاسم}، ننتظرك|لا تطول علينا {الاسم}|تمام {الاسم}، مكانك محفوظ'},
@@ -210,16 +210,18 @@ function draw(){
   $('un').hidden=!D.hide.length;
 }
 // ---------- talking bot: its own signed-in connection, only used for sending ----------
-let bw=null,bre=0,bwait=2000,ok=false,Q=[],sent=[],cool={},lastRep=Date.now(),lines=0,said=[],recent=[],fresh=0,lastJoin=Date.now();
+// hold: another device is already talking, so this one only counts and two bots never answer the same person
+let hold=false,linked=false,bw=null,bre=0,bwait=2000,ok=false,Q=[],sent=[],cool={},lastRep=Date.now(),lines=0,said=[],recent=[],fresh=0,lastJoin=Date.now();
 const with_={},note=(n,t)=>{recent.push(n+': '+t.replace(/\s+/g,' ').slice(0,300));recent=recent.slice(-20);fresh++};
 const saveB=()=>{put('bot',pick(B,k=>SHARED.includes(k)));put('bot:'+ch,pick(B,k=>!SHARED.includes(k)))};
 // another channel's frame changed the account or the key
 addEventListener('storage',e=>{if(e.key!==KEY+'bot')return;const g=get('bot',{}),t=B.token,k=B.key;Object.assign(B,pick(g,k=>SHARED.includes(k)));
   $('ap').value=B.per;$('nk').value=B.nick;if(B.token!==t){B.on=!!B.token;bot()}if(B.key!==k){if(B.key&&SUB){B.ai=true;$('aon').checked=true}aready()}});
-const bst=(c,t)=>{$('bd').className='dot '+c;$('bs').textContent=t;$('off').hidden=!B.on;$('out').hidden=!B.token};
+const bst=(c,t)=>{$('bd').className='dot '+c;$('bs').textContent=t;$('off').hidden=!B.on||hold;$('out').hidden=!B.token;$('here').hidden=!B.token||B.on&&!hold};
 function bot(){
   clearTimeout(bre);if(bw){bw.onclose=null;bw.close();bw=null}ok=false;Q=[];
   if(!B.on||!B.token||!B.user||!ch){bst('','مو متصل');return}
+  if(hold){bst('',hold==='wait'?'لحظة…':'البوت شغال الحين من جهاز ثاني باسم '+B.user);return}
   bst('','البوت يتصل…');const s=bw=new WebSocket('wss://irc-ws.chat.twitch.tv:443');let dead=false,al=Date.now();
   const w=setInterval(()=>{if(Date.now()-al>42e4)s.close()},3e4);
   s.onopen=()=>{s.send('CAP REQ :twitch.tv/tags twitch.tv/commands');s.send('PASS oauth:'+B.token);s.send('NICK '+B.user);s.send('JOIN #'+ch)};
@@ -361,7 +363,7 @@ function cmds(){$('cms').innerHTML=B.cmds.map((x,i)=>`<div class="cm"><input dat
 $('cms').oninput=e=>{const d=e.target.dataset;if(d.k){B.cmds[d.i][d.k]=d.k==='c'?e.target.value.trim().replace(/^!+/,''):e.target.value;saveB()}};
 $('cms').onclick=e=>{const b=e.target.closest('[data-x]');if(b){B.cmds.splice(+b.dataset.x,1);saveB();cmds()}};
 $('addc').onclick=()=>{B.cmds.push({c:'',r:''});cmds();$('cms').lastChild.querySelector('input').focus()};
-$('wel').checked=B.wel;$('rep').checked=B.rep;$('ev').value=B.ev;$('et').value=B.et;$('cid').value=B.cid;$('bu').value=B.user;cmds();$('auo').checked=B.autoOn;autos();$('setup').open=!B.token;
+function fill(){$('wel').checked=B.wel;$('rep').checked=B.rep;$('ev').value=B.ev;$('et').value=B.et;$('cid').value=B.cid;$('bu').value=B.user;cmds();$('auo').checked=B.autoOn;autos();$('mix').checked=B.mix;$('hi').checked=B.hi;$('nk').value=B.nick;$('aon').checked=B.ai;$('ap').value=B.per;$('ai').value=B.info;aready()}fill();$('setup').open=!B.token;
 $('wel').onchange=()=>{B.wel=$('wel').checked;saveB()};$('rep').onchange=()=>{B.rep=$('rep').checked;lastRep=Date.now();saveB()};
 $('ev').onchange=()=>{B.ev=Math.min(180,Math.max(1,+$('ev').value||20));$('ev').value=B.ev;saveB()};$('et').oninput=()=>{B.et=$('et').value;saveB()};
 const HOST=!!window.siteLogin,BACK=HOST?location.origin+location.pathname:'http://localhost:3000';
@@ -373,7 +375,7 @@ async function back(){
   if(!t||!/^\w+$/.test(t)){bst('bad','ما تمت الموافقة على الحساب.');return}
   if(h.get('state')!==B.state){bst('bad','رابط الدخول قديم. جرّب من جديد.');return}
   try{const u=(await(await fetch('https://api.twitch.tv/helix/users',{headers:{Authorization:'Bearer '+t,'Client-Id':B.cid}})).json()).data?.[0];if(!u)throw 0;
-    B.token=t;B.user=u.login;B.on=true;B.state='';saveB();$('bu').value=u.login;$('setup').open=false;bot()}
+    B.token=t;B.user=u.login;B.tat=Date.now();B.on=linked=true;B.state='';saveB();$('bu').value=u.login;$('setup').open=false;if(cloud.up)cloud.up();bot()}
   catch{bst('bad','ما قدرنا نربط الحساب. جرّب مرة ثانية.')}
 }
 // the app's public number is already known to the site, so nobody has to copy it
@@ -394,8 +396,9 @@ $('link').onclick=()=>{
   if(!/^\w{2,25}$/.test(u)){bst('bad','اكتب اسم حساب البوت بالإنجليزي.');return}
   B.user=u;B.on=true;saveB();$('setup').open=false;bot();
 };
-$('off').onclick=()=>{B.on=false;saveB();bot();$('setup').open=true};
-$('out').onclick=()=>{B.on=false;B.token='';saveB();bot();$('setup').open=true};
+$('off').onclick=()=>{B.on=false;saveB();if(cloud.stop)cloud.stop();bot()};
+$('here').onclick=()=>{B.on=true;saveB();if(cloud.take)cloud.take();else{hold=false;bot()}};
+$('out').onclick=()=>{B.on=false;B.token='';B.tat=Date.now();saveB();if(cloud.up)cloud.up();bot();$('setup').open=true};
 $('sf').onsubmit=e=>{e.preventDefault();const t=$('sx').value.trim();if(!t)return;if(say(t))$('sx').value='';else $('bs').textContent=ok?'انتظر شوي، فيه رسايل قبلها.':'شغّل البوت أول.'};
 
 $('cf').onsubmit=e=>{e.preventDefault();const c=NAME($('ch').value);if(!c){state('bad','اكتب اسم القناة بالإنجليزي مثل ما هو بتويتش.');return}$('ch').value=c;
@@ -440,6 +443,32 @@ $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)retur
     merge(v.months);
     dirty=true;save();periods();draw();$('ms').textContent='رجعت النسخة.'}catch{$('ms').textContent='هذا مو ملف نسخة احتياطية.'}};
 addEventListener('pagehide',save);
+// ---------- the bot's account and settings, kept in the site's database where only the owner can read them, so any device he signs in on is ready ----------
+// the Claude key is not part of it; it stays on the device it was typed on
+async function cloud(){
+  if(!HOST||SUB)return;
+  const SET=['nick','per','info','wel','rep','ev','et','cmds','autoOn','auto','mix','hi'],cfg=()=>JSON.stringify(pick(B,k=>SET.includes(k)));
+  let DEV=get('dev','');if(!DEV)put('dev',DEV=Math.random().toString(36).slice(2)+Date.now().toString(36));
+  const db=await window.claude.use('db'),u=await window.claude.use('user');if(!db||!await u.can())return;
+  const L=db.doc('bot/link'),S=db.doc('bot/set'),T=db.doc('bot/live'),other=v=>!!v&&v.id!==DEV&&Date.now()-v.at<15e4;
+  cloud.up=()=>L.set({cid:B.cid,token:B.token,user:B.user,tat:B.tat||1}).catch(()=>{$('bs').textContent='الربط انحفظ بهالجهاز بس. حدّث الصفحة.'});
+  const free=()=>{if(hold){hold=false;bot()}};
+  // one device talks at a time; when it is closed, another open one takes over within a few minutes
+  // stopping it stops it everywhere, until it is started again from any device
+  const halt=()=>{if(hold)hold=false;B.on=false;saveB();bot()};cloud.stop=()=>T.set({id:DEV,at:Date.now(),off:true}).catch(()=>{});
+  const beat=async()=>{if(!B.on||!B.token)return;const s=await T.get();if(s.exists&&s.data().off)return halt();if(s.exists&&other(s.data())){if(hold!==true){hold=true;bot()}return}await T.set({id:DEV,at:Date.now()});free()};
+  cloud.take=async()=>{try{await T.set({id:DEV,at:Date.now()})}catch{}hold=false;bot()};
+  const link=d=>{if((d.tat||0)>(B.tat||0)){Object.assign(B,{cid:d.cid||B.cid,token:d.token,user:d.user,tat:d.tat,on:!!d.token});saveB();$('cid').value=B.cid;$('setup').open=!B.token;return true}};
+  const l=await L.get();if(l.exists&&link(l.data()));else if(B.token&&(!l.exists||(B.tat||1)>(l.data().tat||0)))cloud.up();
+  const c=await S.get();let at=get('sat',0),last=cfg();
+  if(c.exists&&c.data().at>at){try{Object.assign(B,pick(JSON.parse(c.data().j),k=>SET.includes(k)));saveB();put('sat',c.data().at);last=cfg();fill()}catch{}}else if(!c.exists||c.data().j!==last&&at)last='';
+  setInterval(()=>{const j=cfg();if(j===last)return;last=j;const n=Date.now();put('sat',n);S.set({j,at:n}).catch(()=>{last=''})},5000);
+  if(linked)await cloud.take();else await beat().catch(()=>{});free0();
+  function free0(){if(hold==='wait'){hold=false;bot()}}
+  L.onSnapshot(s=>{if(s.exists&&link(s.data())){bot();beat().catch(()=>{})}},()=>{});
+  T.onSnapshot(s=>{if(B.on&&s.exists&&s.data().off)halt();else if(B.on&&s.exists&&other(s.data())&&hold!==true){hold=true;bot()}},()=>{});
+  setInterval(()=>beat().catch(()=>{}),45000);
+}
 // ---------- the site: the top, a safe copy of the counts and the live mark, sent by themselves ----------
 async function sync(){
   if(!HOST||SUB)return;const CH='lrayan77',say=t=>$('ss').textContent=t;$('site').hidden=true;
@@ -503,7 +532,7 @@ async function sync(){
   }
   step();setInterval(step,60000);
 }
-$('ch').value=FIRST;join(FIRST);bot();back();sync();
+$('ch').value=FIRST;join(FIRST);if(HOST&&!SUB){hold='wait';setTimeout(()=>{if(hold==='wait'){hold=false;bot()}},8000)}bot();back().finally(()=>cloud().catch(()=>{}).finally(()=>{if(hold==='wait'){hold=false;bot()}}));sync();
 if(SUB){$('chs').hidden=true;$('cf').querySelector('button').hidden=true;$('ch').readOnly=true;$('site').hidden=true}
 else{
   let L=get('chs',[]).filter(c=>NAME(c)===c&&c!==FIRST),on=FIRST;const fr={};
