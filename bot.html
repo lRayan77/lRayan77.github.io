@@ -73,7 +73,7 @@ th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);whi
 <p>ناده باسمه بالشات ويسولف معك، مثل «يا بوت وش رايك باللعبة؟». وبعدها كمّل كلامك عادي بدون ما تناديه كل مرة، وهو يرد حسب السالفة. وأمر <b>!اسأل</b> يشتغل بعد.</p>
 <div class="row"><i class="dot" id="ad"></i><span id="as" role="status">مقفل</span></div>
 <label class="ck"><input type="checkbox" id="aon">شغّل الردود الذكية</label>
-<label class="ck"><input type="checkbox" id="only">ما يرد إلا على اللي يكلمه (بالاسم أو بالمنشن أو بالرد على رسالته أو بأمر !)</label>
+<label class="ck"><input type="checkbox" id="only">ما يسولف إلا مع اللي يكلمه (بالاسم أو بالمنشن أو بالرد على رسالته). الترحيب وردود الشات الجاهزة لها خياراتها تحت</label>
 <label class="ck"><input type="checkbox" id="mix">يدخل بالسوالف من نفسه كل كم دقيقة</label>
 <label class="ck"><input type="checkbox" id="hi">يرد على كل رسالة مميزة (Highlight My Message) بدون حد</label>
 <label class="f">الاسم اللي تنادونه فيه (تقدر تحط أكثر من اسم وبينهم فاصلة)<input id="nk" maxlength="80"></label>
@@ -255,12 +255,12 @@ function talk(login,tags,text){
   if(text.trim()[0]!=='!')note((tags['display-name']||login).replace(/\\s/g,' '),text);
   lines++;if(!ok)return;
   const id=/^[\w-]+$/.test(tags.id||'')?tags.id:'',n=Date.now(),t=text.trim(),name=(tags['display-name']||login).replace(/\\s/g,' ');
-  const first=!B.only&&B.wel&&tags['first-msg']==='1'&&login!==ch;
+  const first=B.wel&&tags['first-msg']==='1'&&login!==ch;
   if(first)say(`حياك الله ${name}، نورت البث!`,id);
   const star=!B.only&&B.hi&&tags['msg-id']==='highlighted-message';
   // highlighted messages cost the viewer channel points, so they skip the waits
   if(star&&B.ai&&B.key&&t[0]!=='!'){askChat(login,name,plain,id,true,true);return}
-  const au=!first&&!B.only&&autoReply(login,name,t,plain);
+  const au=!first&&autoReply(login,name,t,plain);
   if(au){say(au,id);return}
   if(B.ai&&B.key){
     const am=/^!(?:اسأل|اسال|أسأل)(?:\s+(.*))?$/.exec(t);
@@ -371,8 +371,8 @@ function cmds(){$('cms').innerHTML=B.cmds.map((x,i)=>`<div class="cm"><input dat
 $('cms').oninput=e=>{const d=e.target.dataset;if(d.k){B.cmds[d.i][d.k]=d.k==='c'?e.target.value.trim().replace(/^!+/,''):e.target.value;saveB()}};
 $('cms').onclick=e=>{const b=e.target.closest('[data-x]');if(b){B.cmds.splice(+b.dataset.x,1);saveB();cmds()}};
 $('addc').onclick=()=>{B.cmds.push({c:'',r:''});cmds();$('cms').lastChild.querySelector('input').focus()};
-// with this on, everything it says by itself is off, so those boxes are greyed
-function solo(){$('only').checked=B.only;for(const i of['mix','hi','auo','wel'])$(i).disabled=B.only}
+// with this on the AI speaks only when spoken to; the ready-made greetings have their own switches
+function solo(){$('only').checked=B.only;for(const i of['mix','hi'])$(i).disabled=B.only}
 $('only').onchange=()=>{B.only=$('only').checked;saveB();solo()};
 function fill(){$('wel').checked=B.wel;$('rep').checked=B.rep;$('ev').value=B.ev;$('et').value=B.et;$('cid').value=B.cid;$('bu').value=B.user;cmds();$('auo').checked=B.autoOn;autos();solo();$('mix').checked=B.mix;$('hi').checked=B.hi;$('nk').value=B.nick;$('aon').checked=B.ai;$('ap').value=B.per;$('ai').value=B.info;aready()}fill();$('setup').open=!B.token;
 $('wel').onchange=()=>{B.wel=$('wel').checked;saveB()};$('rep').onchange=()=>{B.rep=$('rep').checked;lastRep=Date.now();saveB()};
