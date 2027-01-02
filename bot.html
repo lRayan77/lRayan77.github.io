@@ -73,6 +73,7 @@ th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);whi
 <p>ناده باسمه بالشات ويسولف معك، مثل «يا بوت وش رايك باللعبة؟». وبعدها كمّل كلامك عادي بدون ما تناديه كل مرة، وهو يرد حسب السالفة. وأمر <b>!اسأل</b> يشتغل بعد.</p>
 <div class="row"><i class="dot" id="ad"></i><span id="as" role="status">مقفل</span></div>
 <label class="ck"><input type="checkbox" id="aon">شغّل الردود الذكية</label>
+<label class="ck"><input type="checkbox" id="only">ما يرد إلا على اللي يكلمه (بالاسم أو بالمنشن أو بالرد على رسالته أو بأمر !)</label>
 <label class="ck"><input type="checkbox" id="mix">يدخل بالسوالف من نفسه كل كم دقيقة</label>
 <label class="ck"><input type="checkbox" id="hi">يرد على كل رسالة مميزة (Highlight My Message) بدون حد</label>
 <label class="f">الاسم اللي تنادونه فيه (تقدر تحط أكثر من اسم وبينهم فاصلة)<input id="nk" maxlength="80"></label>
@@ -109,7 +110,7 @@ const SHARED=['cid','token','user','tat','state','key','per','nick'],pick=(o,f)=
 const B=(()=>{const d={cid:'',token:'',user:'',on:false,wel:true,rep:false,ev:20,et:'',cmds:[],autoOn:true,auto:[
   {w:'السلام عليكم، سلام عليكم',r:'وعليكم السلام ورحمة الله يا {الاسم}، حياك الله|وعليكم السلام {الاسم}، نورت البث|وعليكم السلام والرحمة، هلا {الاسم}'},
   {w:'برب، brb',r:'خذ راحتك {الاسم}، ننتظرك|لا تطول علينا {الاسم}|تمام {الاسم}، مكانك محفوظ'},
-  {w:'باك، رجعت، im back',r:'ولكم باك {الاسم}|نورت من جديد {الاسم}|هلا برجعتك {الاسم}، ما فاتك شي'}],ai:false,key:'',nick:'بوت',mix:true,hi:true,info:'',per:'خفيف دم وودود، وترد باللهجة السعودية. تمزح بدون ما تجرح أحد.'},g=get('bot',{}),own=get('bot:'+FIRST,null);
+  {w:'باك، رجعت، im back',r:'ولكم باك {الاسم}|نورت من جديد {الاسم}|هلا برجعتك {الاسم}، ما فاتك شي'}],ai:false,key:'',nick:'بوت',only:true,mix:true,hi:true,info:'',per:'خفيف دم وودود، وترد باللهجة السعودية. تمزح بدون ما تجرح أحد.'},g=get('bot',{}),own=get('bot:'+FIRST,null);
   // in someone else's channel the bot starts quiet: it answers, and does not greet or join in by itself
   return{...d,...(SUB?{on:!!g.token,wel:false,mix:false,ai:!!g.key}:g),...pick(g,k=>SHARED.includes(k)),...(own||{})}})();
 let ch='',D={},ws=null,wait=1000,re=0,alive=0,dirty=false,saveT=0,drawT=0;
@@ -254,12 +255,12 @@ function talk(login,tags,text){
   if(text.trim()[0]!=='!')note((tags['display-name']||login).replace(/\\s/g,' '),text);
   lines++;if(!ok)return;
   const id=/^[\w-]+$/.test(tags.id||'')?tags.id:'',n=Date.now(),t=text.trim(),name=(tags['display-name']||login).replace(/\\s/g,' ');
-  const first=B.wel&&tags['first-msg']==='1'&&login!==ch;
+  const first=!B.only&&B.wel&&tags['first-msg']==='1'&&login!==ch;
   if(first)say(`حياك الله ${name}، نورت البث!`,id);
-  const star=B.hi&&tags['msg-id']==='highlighted-message';
+  const star=!B.only&&B.hi&&tags['msg-id']==='highlighted-message';
   // highlighted messages cost the viewer channel points, so they skip the waits
   if(star&&B.ai&&B.key&&t[0]!=='!'){askChat(login,name,plain,id,true,true);return}
-  const au=!first&&autoReply(login,name,t,plain);
+  const au=!first&&!B.only&&autoReply(login,name,t,plain);
   if(au){say(au,id);return}
   if(B.ai&&B.key){
     const am=/^!(?:اسأل|اسال|أسأل)(?:\s+(.*))?$/.exec(t);
@@ -269,7 +270,7 @@ function talk(login,tags,text){
 // any of its names, however spelled or stretched: جمانة، جمانه، يا جماااانة
       const ws=z(t).split(/[\s,،.؟?!:؛@]+/),nick=names().some(v=>{const q=z(v),k=q.split(' ').length;return ws.some((x,i)=>x==='يا'+q||ws.slice(i,i+k).join(' ')===q)});
       // after the bot answers someone, that person can keep talking without calling it again
-      const going=n-(with_[login]||0)<12e4&&!/@\w/.test(w(t).split('@'+w(B.user)).join(''));
+      const going=!B.only&&n-(with_[login]||0)<12e4&&!/@\w/.test(w(t).split('@'+w(B.user)).join(''));
       if(toBot||nick||going){askChat(login,name,plain,id,toBot||nick);return}
     }
   }
@@ -336,7 +337,7 @@ async function askChat(login,name,q,id,called,star=false){
   try{const a=await ask(name,q,login,called);if(a&&say(a,id,star)){note(names()[0]||B.user,a);fresh=0;lastJoin=Date.now();if(q!==null)with_[login]=Date.now()}aready()}catch(e){ast('bad',e.message)}finally{abusy--}
 }
 // now and then join a live conversation unprompted; stays quiet when the chat is quiet
-setInterval(()=>{if(ok&&B.ai&&B.key&&B.mix&&fresh>=5&&Date.now()-lastJoin>3e5&&!abusy){lastJoin=Date.now();fresh=0;askChat('*','',null,'',false)}},10000);
+setInterval(()=>{if(ok&&B.ai&&B.key&&B.mix&&!B.only&&fresh>=5&&Date.now()-lastJoin>3e5&&!abusy){lastJoin=Date.now();fresh=0;askChat('*','',null,'',false)}},10000);
 $('mix').checked=B.mix;$('hi').checked=B.hi;$('hi').onchange=()=>{B.hi=$('hi').checked;saveB()};$('nk').value=B.nick;$('mix').onchange=()=>{B.mix=$('mix').checked;lastJoin=Date.now();saveB()};$('nk').oninput=()=>{B.nick=$('nk').value.trim();saveB()};
 $('aon').checked=B.ai;$('ap').value=B.per;$('ai').value=B.info;aready();
 $('aon').onchange=()=>{B.ai=$('aon').checked;saveB();aready()};
@@ -370,7 +371,10 @@ function cmds(){$('cms').innerHTML=B.cmds.map((x,i)=>`<div class="cm"><input dat
 $('cms').oninput=e=>{const d=e.target.dataset;if(d.k){B.cmds[d.i][d.k]=d.k==='c'?e.target.value.trim().replace(/^!+/,''):e.target.value;saveB()}};
 $('cms').onclick=e=>{const b=e.target.closest('[data-x]');if(b){B.cmds.splice(+b.dataset.x,1);saveB();cmds()}};
 $('addc').onclick=()=>{B.cmds.push({c:'',r:''});cmds();$('cms').lastChild.querySelector('input').focus()};
-function fill(){$('wel').checked=B.wel;$('rep').checked=B.rep;$('ev').value=B.ev;$('et').value=B.et;$('cid').value=B.cid;$('bu').value=B.user;cmds();$('auo').checked=B.autoOn;autos();$('mix').checked=B.mix;$('hi').checked=B.hi;$('nk').value=B.nick;$('aon').checked=B.ai;$('ap').value=B.per;$('ai').value=B.info;aready()}fill();$('setup').open=!B.token;
+// with this on, everything it says by itself is off, so those boxes are greyed
+function solo(){$('only').checked=B.only;for(const i of['mix','hi','auo','wel'])$(i).disabled=B.only}
+$('only').onchange=()=>{B.only=$('only').checked;saveB();solo()};
+function fill(){$('wel').checked=B.wel;$('rep').checked=B.rep;$('ev').value=B.ev;$('et').value=B.et;$('cid').value=B.cid;$('bu').value=B.user;cmds();$('auo').checked=B.autoOn;autos();solo();$('mix').checked=B.mix;$('hi').checked=B.hi;$('nk').value=B.nick;$('aon').checked=B.ai;$('ap').value=B.per;$('ai').value=B.info;aready()}fill();$('setup').open=!B.token;
 $('wel').onchange=()=>{B.wel=$('wel').checked;saveB()};$('rep').onchange=()=>{B.rep=$('rep').checked;lastRep=Date.now();saveB()};
 $('ev').onchange=()=>{B.ev=Math.min(180,Math.max(1,+$('ev').value||20));$('ev').value=B.ev;saveB()};$('et').oninput=()=>{B.et=$('et').value;saveB()};
 const HOST=!!window.siteLogin,BACK=HOST?location.origin+location.pathname:'http://localhost:3000';
@@ -454,7 +458,7 @@ addEventListener('pagehide',save);
 // the Claude key is not part of it; it stays on the device it was typed on
 async function cloud(){
   if(!HOST||SUB)return;
-  const SET=['nick','per','info','wel','rep','ev','et','cmds','autoOn','auto','mix','hi'],cfg=()=>JSON.stringify(pick(B,k=>SET.includes(k)));
+  const SET=['only','nick','per','info','wel','rep','ev','et','cmds','autoOn','auto','mix','hi'],cfg=()=>JSON.stringify(pick(B,k=>SET.includes(k)));
   let DEV=get('dev','');if(!DEV)put('dev',DEV=Math.random().toString(36).slice(2)+Date.now().toString(36));
   const db=await window.claude.use('db'),u=await window.claude.use('user');if(!db||!await u.can())return;
   const L=db.doc('bot/link'),S=db.doc('bot/set'),T=db.doc('bot/live'),other=v=>!!v&&v.id!==DEV&&Date.now()-v.at<15e4;
