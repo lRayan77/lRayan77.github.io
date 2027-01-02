@@ -75,7 +75,7 @@ th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);whi
 <label class="ck"><input type="checkbox" id="aon">شغّل الردود الذكية</label>
 <label class="ck"><input type="checkbox" id="mix">يدخل بالسوالف من نفسه كل كم دقيقة</label>
 <label class="ck"><input type="checkbox" id="hi">يرد على كل رسالة مميزة (Highlight My Message) بدون حد</label>
-<label class="f">الاسم اللي تنادونه فيه<input id="nk" maxlength="25"></label>
+<label class="f">الاسم اللي تنادونه فيه (تقدر تحط أكثر من اسم وبينهم فاصلة)<input id="nk" maxlength="80"></label>
 <label class="f">مفتاح Claude<input id="ak" type="password" dir="ltr" autocomplete="off" placeholder="sk-ant-..."></label>
 <div class="row"><button type="button" class="go" id="asv">احفظ المفتاح</button><button type="button" id="adel" hidden>احذف المفتاح</button><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">من وين أجيب المفتاح؟</a></div>
 <label class="f">شخصية البوت<textarea id="ap" rows="3" maxlength="1500"></textarea></label>
@@ -243,6 +243,7 @@ setInterval(()=>{
   else if(n-lastRep>=Math.max(1,B.ev)*6e4&&lines>=2&&say(B.et)){lastRep=n;lines=0}
 },1500);
 const board=(k=cur())=>Object.entries(D.months[k]||{}).filter(([l])=>!skip(l)).map(([id,u])=>({id,...u})).sort((x,y)=>y.a-x.a||(y.w||0)-(x.w||0)||y.m-x.m);
+const names=()=>String(B.nick||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
 function talk(login,tags,text){
   const plain=text.replace(/^@\S+\s+/,'').trim();
   if(BOTS.includes(login)||login===B.user&&(login!==ch||said.includes(plain)))return;
@@ -260,8 +261,9 @@ function talk(login,tags,text){
     const am=/^!(?:اسأل|اسال|أسأل)(?:\s+(.*))?$/.exec(t);
     if(am){if(am[1])note(name,am[1]);askChat(login,name,(am[1]||'').trim(),id,true);return}
     if(t[0]!=='!'){
-      const w=x=>x.toLowerCase().replace(/[أإآ]/g,'ا'),toBot=B.user!==ch&&w(t).includes('@'+w(B.user));
-      const nick=B.nick&&w(t).split(/[\s,،.؟?!:؛@]+/).some((x,k,a)=>[w(B.nick),'يا'+w(B.nick)].includes(x)||a.slice(k,k+w(B.nick).split(' ').length).join(' ')===w(B.nick));
+      const w=x=>x.toLowerCase().replace(/[أإآ]/g,'ا'),z=x=>w(x).replace(/[\u064B-\u0652ـ]/g,'').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/(.)\1+/gu,'$1'),toBot=B.user!==ch&&w(t).includes('@'+w(B.user));
+// any of its names, however spelled or stretched: جمانة، جمانه، يا جماااانة
+      const ws=z(t).split(/[\s,،.؟?!:؛@]+/),nick=names().some(v=>{const q=z(v),k=q.split(' ').length;return ws.some((x,i)=>x==='يا'+q||ws.slice(i,i+k).join(' ')===q)});
       // after the bot answers someone, that person can keep talking without calling it again
       const going=n-(with_[login]||0)<12e4&&!/@\w/.test(w(t).split('@'+w(B.user)).join(''));
       if(toBot||nick||going){askChat(login,name,plain,id,toBot||nick);return}
@@ -285,6 +287,7 @@ function talk(login,tags,text){
 let acool={},abusy=0;
 const ast=(c,t)=>{$('ad').className='dot '+c;$('as').textContent=t};
 const used=()=>{const d=day(Date.now());if(B.ud!==d){B.ud=d;B.un=0}return B.un||0};
+const named=()=>{if(B.user==='1joumana'&&B.nick==='بوت'){B.nick='جمانة، بوت';saveB();$('nk').value=B.nick}};
 const aready=()=>{$('adel').hidden=!B.key;if(!B.key)ast('','ما فيه مفتاح');else if(!B.ai)ast('','مقفل');else ast('on',`شغال، رد ${used()} مرة اليوم`)};
 async function ask(name,q,login,called=true){
   const R=board().filter(u=>u.m),i=R.findIndex(u=>u.id===login);
@@ -297,7 +300,7 @@ ${B.info||'لا يوجد'}
 التاريخ والوقت: ${new Date().toLocaleString('en-GB')}
 
 القواعد:
-- اسمك في الشات: ${B.nick||B.user}. أنت واحد من الشلة تسولف معهم، ولست خدمة عملاء. إذا سألك أحد هل أنت بوت، قل نعم.
+- اسمك في الشات: ${names()[0]||B.user}. أنت واحد من الشلة تسولف معهم، ولست خدمة عملاء. إذا سألك أحد هل أنت بوت، قل نعم.
 - رد بسطر واحد قصير أقل من 200 حرف، بدون تنسيق ولا قوائم، وبلغة المتكلم.
 - افهم السالفة من آخر الرسائل وتفاعل معها: اضحك مع المزح، شارك الحماس، واسأل سؤالا من وقت لوقت إذا كان طبيعيا. لا تكرر ردا قلته.
 - أنت تقرأ الشات فقط، لا تشوف البث ولا تسمعه، فلا تتظاهر بذلك.
@@ -326,7 +329,7 @@ async function askChat(login,name,q,id,called,star=false){
   if(q!==null&&!q){if(n-(cool[login]||0)>1e4){cool[login]=n;say('سمّ، وش بغيت؟',id);with_[login]=n}return}
   if(!star&&(n-(acool[login]||0)<6e3||abusy>=15))return;
   acool[login]=n;abusy++;B.un=used()+1;saveB()
-  try{const a=await ask(name,q,login,called);if(a&&say(a,id,star)){note(B.nick||B.user,a);fresh=0;lastJoin=Date.now();if(q!==null)with_[login]=Date.now()}aready()}catch(e){ast('bad',e.message)}finally{abusy--}
+  try{const a=await ask(name,q,login,called);if(a&&say(a,id,star)){note(names()[0]||B.user,a);fresh=0;lastJoin=Date.now();if(q!==null)with_[login]=Date.now()}aready()}catch(e){ast('bad',e.message)}finally{abusy--}
 }
 // now and then join a live conversation unprompted; stays quiet when the chat is quiet
 setInterval(()=>{if(ok&&B.ai&&B.key&&B.mix&&fresh>=5&&Date.now()-lastJoin>3e5&&!abusy){lastJoin=Date.now();fresh=0;askChat('*','',null,'',false)}},10000);
@@ -346,7 +349,7 @@ function autoReply(login,name,t,plain){
   if(!B.autoOn||t[0]==='!'||t[0]==='@'&&!t.toLowerCase().startsWith('@'+B.user))return '';
   const x=' '+flat(plain)+' ',n=x.trim().split(' ').length;
   // called by name: leave it to the AI. "ولكم باك" is one viewer welcoming another
-  if(B.ai&&B.key&&B.nick&&(x.includes(` ${flat(B.nick)} `)||x.includes(` يا${flat(B.nick)} `))||/ (ولكم|ويلكم|welcome) /.test(x))return '';
+  if(B.ai&&B.key&&names().some(v=>x.includes(` ${flat(v)} `)||x.includes(` يا${flat(v)} `))||/ (ولكم|ويلكم|welcome) /.test(x))return '';
   for(const[i,a]of B.auto.entries())for(const w of a.w.split(/[،,]/).map(flat))if(w&&x.includes(` ${w} `)&&n<=(w.includes(' ')?12:5)){
     const k=login+i,now=Date.now(),R=a.r.split('|').map(s=>s.trim()).filter(Boolean);
     if(!R.length||now-(aul[k]||0)<6e4)return '';aul[k]=now;
@@ -532,7 +535,7 @@ async function sync(){
   }
   step();setInterval(step,60000);
 }
-$('ch').value=FIRST;join(FIRST);if(HOST&&!SUB){hold='wait';setTimeout(()=>{if(hold==='wait'){hold=false;bot()}},8000)}bot();back().finally(()=>cloud().catch(()=>{}).finally(()=>{if(hold==='wait'){hold=false;bot()}}));sync();
+$('ch').value=FIRST;setInterval(named,3000);named();join(FIRST);if(HOST&&!SUB){hold='wait';setTimeout(()=>{if(hold==='wait'){hold=false;bot()}},8000)}bot();back().finally(()=>cloud().catch(()=>{}).finally(()=>{if(hold==='wait'){hold=false;bot()}}));sync();
 if(SUB){$('chs').hidden=true;$('cf').querySelector('button').hidden=true;$('ch').readOnly=true;$('site').hidden=true}
 else{
   let L=get('chs',[]).filter(c=>NAME(c)===c&&c!==FIRST),on=FIRST;const fr={};
